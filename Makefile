@@ -1,0 +1,45 @@
+VENV	:= .venv
+PYTHON	:= $(VENV)/bin/python3
+PIP		:= $(PYTHON) -m pip
+
+help:
+	@printf "Usage:\n"
+	@printf "make help       - Display Makfile commands\n"
+	@printf "make install    - Create '.venv' dir and install dependencies\n"
+	@printf "make run        - Start the TUI\n"
+	@printf "make describe   - Execute describe.py file - WIP\n"
+	@printf "make train      - Execute logreg_train.py file - WIP\n"
+	@printf "make predict    - Execute logreg_predict.py file - WIP\n"
+	@printf "make clean      - Clear cache\n"
+	@printf "make fclean     - Call 'make clean' and remove models\n"
+	@printf "make uninstall  - Call 'make fclean' and remove '.venv'\n"
+
+install:
+	@python3 -m venv $(VENV)
+	@$(PIP) install -r requirements.txt
+	@mkdir -p models
+
+run:
+	@$(PYTHON) -m srcs.main
+
+describe:
+	@$(PYTHON) -m srcs.describe.describe $(ARGS)
+
+train:
+	@echo "Command not available for the moment"
+
+predict:
+	@echo "Command not available for the moment"
+
+clean:
+	@printf "Cleaning workspace..\033[2m\n\t\033[s"
+	@find -type d -name "__pycache__" -prune -printf "\033[u\033[0KRemoving: " -print0 -exec rm -rf -- {} +
+	@printf "\033[0m\nWorkspace cleaned !\n"
+
+fclean: clean
+	@rm -rf models/*
+
+uninstall: fclean
+	@rm -rf .venv
+
+.PHONY: help install run describe train predict clean fclean uninstall
