@@ -1,5 +1,7 @@
 import shutil
 
+import srcs.helper.ft_utils as ft
+
 STATS: list[str] = ["Count", "Mean", "Std", "Min", "25%", "50%", "75%", "Max"]
 
 # Display settings
@@ -44,17 +46,12 @@ def print_describe(stats: dict[str, dict[str, float]]) -> None:
         [f"{values[s]:.{PRECISION}f}" for s in STATS]
         for values in stats.values()
     ]
-    # for stat in STATS:
-    #     values: list[str] = []
-    #     for value in stats.values():
-    #         values.append(f"{value:.{PRECISION}f}")
-    #     cells.append(values)
 
     widths: list[int] = []
     for name, col in zip(names, cells):
-        widths.append(max(len(name), *(len(c) for c in col)))
+        widths.append(ft.max([len(name), *(len(c) for c in col)]))
 
-    label_w: int = max(len(s) for s in STATS)
+    label_w: int = ft.max(len(s) for s in STATS)
     max_w: int = shutil.get_terminal_size().columns
 
     for block in split_in_blocks(widths, label_w, max_w):

@@ -1,22 +1,25 @@
+import typing as tp
 from math import sqrt
 
+T = tp.TypeVar("T")
 
-def ft_mean(lst: list[float]) -> float:
+def mean(lst: list[float]) -> float:
     return (sum(lst) / len(lst))
 
 
-def ft_max(lst: list[float]) -> float:
-    max: float = lst[0] if len(lst) > 0 else 0
+def max(lst: tp.Iterable[T]) -> T:
+    it: tp.Iterator = iter(lst)
+    max: T = next(it)
 
-    for ele in lst:
+    for ele in it:
         max = ele if ele > max else max
     return (max)
 
+def min(lst: tp.Iterable[T]) -> T:
+    it: tp.Iterator = iter(lst)
+    min: T = next(it)
 
-def ft_min(lst: list[float]) -> float:
-    min: float = lst[0] if len(lst) > 0 else 0
-
-    for ele in lst:
+    for ele in it:
         min = ele if ele < min else min
     return (min)
 
@@ -28,13 +31,13 @@ Return the standard deviation
 
 The standard deviation measures how spread out values are around the mean.
 """
-def ft_std(lst: list[float]) -> float:
+def std(lst: list[float]) -> float:
     n: int = len(lst)
     if (n == 0):
         return (0.0)
 
-    mean: float = ft_mean(lst)
-    variance: float = sum((x - mean) ** 2 for x in lst) / n
+    mean_t: float = mean(lst)
+    variance: float = sum((x - mean_t) ** 2 for x in lst) / n
     return (sqrt(variance))
 
 
@@ -47,7 +50,7 @@ A percentile indicates the value below which a given percentage of
 observations falls. This is calculated with linear interpolation method,
 which is the default in NumPy.
 """
-def ft_percentile(lst: list[float], p: float) -> float:
+def percentile(lst: list[float], p: float) -> float:
     if (not lst):
         return (0.0)
     if (p < 0 or p > 100):
