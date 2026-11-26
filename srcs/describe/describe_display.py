@@ -1,3 +1,12 @@
+"""
+Manage the render part of describe function.
+
+Main function: 
+    print_describe() -> take a dictonary (numerics columns of the dataset)
+
+    Display every columns (on severals lines if screen is too small)
+"""
+
 import shutil
 
 import srcs.helper.ft_utils as ft
@@ -40,13 +49,18 @@ def print_describe(stats: dict[str, dict[str, float]]) -> None:
     into several blocks if it is wider than the terminal
     """
 
+    # Get name of each feature
     names: list[str] = [short_name(n) for n in stats]
 
-    cells: list[list[str]] = [
-        [f"{values[s]:.{PRECISION}f}" for s in STATS]
-        for values in stats.values()
-    ]
+    # Get statistics for each feature
+    cells: list[list[str]] = []
+    for values in stats.values():
+        # Create a list of str to display numerical stats
+        feat: list[str] = [f"{values[s]:.{PRECISION}f}" for s in STATS]
+        cells.append(feat)
 
+    # Get the list of widths for each column
+    # zip() allows to iterate over multiple iterables simultaneously
     widths: list[int] = []
     for name, col in zip(names, cells):
         widths.append(ft.max([len(name), *(len(c) for c in col)]))
@@ -54,13 +68,24 @@ def print_describe(stats: dict[str, dict[str, float]]) -> None:
     label_w: int = ft.max(len(s) for s in STATS)
     max_w: int = shutil.get_terminal_size().columns
 
+    # A block is a line of features
     for block in split_in_blocks(widths, label_w, max_w):
-        print(" " * label_w + "".join(
-            f"{GAP}{names[i]:>{widths[i]}}" for i in block
-        ))
+        # Print block header
+        # Print space before first feature name
+        print(" " * label_w, end="")
 
+        # Print features name by following a specific string format
+        # names[i] -> feature name
+        # : -> indicates the begining of format instruction
+        # > -> right align
+        # {widths[i]} -> width of the field
+        print("".join(f"{GAP}{names[i]:>{widths[i]}}" for i in block))
+
+        # Print block content
         for row, stat, in enumerate(STATS):
-            print(f"{stat:<{label_w}}" + "".join(
-                f"{GAP}{cells[i][row]:>{widths[i]}}" for i in block
-            ))
+            # Print stat name
+            print(f"{stat:<{label_w}}", end="")
+
+            # Print stat value for each feature
+            print("".join(f"{GAP}{cells[i][row]:>{widths[i]}}" for i in block))
         print()
