@@ -129,3 +129,4 @@ ipython_config.py
 models/
 output/
 bin/
+.venv/

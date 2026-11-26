@@ -3,7 +3,6 @@ from srcs.describe.describe_display import print_describe
 
 import sys
 import csv
-import pandas
 
 MISSING: tuple[str, ...] = ("", "nan", "NaN", "NAN")
 
@@ -74,10 +73,4 @@ if (__name__ == "__main__"):
     if (len(sys.argv) != 2):
         print("\033[91mError\033[0m: Usage: make describe <dataset>")
         sys.exit(1)
-
-    print("=== Real function ===")
-    data = pandas.read_csv(sys.argv[1])
-    print(data.describe())
-
-    print("\n\n=== My function ===")
     describe(sys.argv[1])
