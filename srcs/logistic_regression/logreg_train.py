@@ -12,40 +12,7 @@ import sys
 
 import srcs.helper.csv_reader as csv
 import srcs.helper.json_utils as json
-
-try:
-    from srcs.logistic_regression.logreg_train_helper import (
-        DEFAULT_EPOCHS,
-        DEFAULT_LEARNING_RATE,
-        DEFAULT_WEIGHTS,
-        FEATURES,
-        HOUSES,
-        LABEL_COLUMN,
-        accuracy,
-        build_matrix,
-        compute_normalization,
-        extract_labels,
-        logistic_loss,
-        predict_labels,
-        train_one_vs_all,
-    )
-except ModuleNotFoundError:
-    # Allows running the file directly: python srcs/.../logreg_train.py ...
-    from logreg_train_helper import (
-        DEFAULT_EPOCHS,
-        DEFAULT_LEARNING_RATE,
-        DEFAULT_WEIGHTS,
-        FEATURES,
-        HOUSES,
-        LABEL_COLUMN,
-        accuracy,
-        build_matrix,
-        compute_normalization,
-        extract_labels,
-        logistic_loss,
-        predict_labels,
-        train_one_vs_all,
-    )
+from srcs.logistic_regression.logreg_train_helper import *
 
 USAGE: str = (
     "Usage: logreg_train.py <dataset_train.csv> [weights.json]"
