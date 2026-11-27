@@ -11,8 +11,8 @@ gradient descent and writes the weights to models/weights.json by default.
 import sys
 
 import srcs.helper.csv_reader as csv
-import srcs.helper.json_utils as json
 from srcs.logistic_regression.logreg_train_helper import *
+from srcs.model.model import save_weights
 
 USAGE: str = (
     "Usage: logreg_train.py <dataset_train.csv> [weights.json]"
@@ -72,7 +72,7 @@ def main(argv: list[str]) -> int:
     train_accuracy = accuracy(predictions, labels)
 
     try:
-        json.save_weights(
+        save_weights(
             weights_path,
             FEATURES,
             HOUSES,

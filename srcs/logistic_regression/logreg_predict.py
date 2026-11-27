@@ -17,9 +17,9 @@ import sys
 from collections import Counter
 
 import srcs.helper.csv_reader as ft_csv
-import srcs.helper.json_utils as json
 from srcs.logistic_regression.logreg_predict_helper import *
 from srcs.logistic_regression.logreg_train_helper import DEFAULT_WEIGHTS
+from srcs.model.model import load_weights
 
 USAGE: str = (
     "Usage: logreg_predict.py <dataset_test.csv> "
@@ -40,7 +40,7 @@ def main(argv: list[str]) -> int:
     output_path = argv[3] if len(argv) == 4 else DEFAULT_OUTPUT
 
     try:
-        model = json.load_weights(weights_path)
+        model = load_weights(weights_path)
         header, rows = ft_csv.load_csv(dataset_path)
         ft_csv.check_columns(header, model["features"], dataset_path)
         predictions = predict_houses(rows, model)
