@@ -1,6 +1,7 @@
 import json
 import math
 from pathlib import Path
+from typing import Any
 
 
 def save_weights(
@@ -67,52 +68,58 @@ def float_list(values: object, name: str) -> list[float]:
     return (numbers)
 
 
+def parse_payload(payload) -> str | None:
+    expected: dict[str, type] = {
+        "features": list, "houses": list,
+        "normalization": dict, "thetas": dict
+    }
+
+    for key_p, key_e in payload.keys(), expected.keys():
+        # Check if name and type is right
+        if (key_p != key_e or not isinstance(payload[key_p], expected[key_e])):
+            return (key_p)
+
+        # No more test for dict
+        if (expected[key_e] == dict):
+            continue
+
+        # Check if there is a list and if it's content is valid
+        if (not payload[key_p] 
+            or not all(isinstance(v, str) for v in payload[key_p])):
+            return (key_p)
+
+    return (None)
+
+
 #load, validate and normalize json struct of a trained model
 def load_weights(path: str) -> dict:
     """Load the weights file and check that it has the expected structure."""
     try:
         with open(path) as file:
             payload = json.load(file)
-    except OSError as error:
+    except OSError as e:
         raise ValueError(
-            f"cannot open {path}: {error.strerror or error}. "
+            f"cannot open {path}: {e.strerror or e}. "
             "Run logreg_train.py first"
-        ) from error
-    except json.JSONDecodeError as error:
+        ) from e
+    except json.JSONDecodeError as e:
         raise ValueError(
-            f"{path} is not a valid weights file: {error.msg}"
-        ) from error
+            f"{path} is not a valid weights file: {e.msg}"
+        ) from e
 
     if (not isinstance(payload, dict)):
         raise ValueError(f"{path} is not a valid weights file")
 
-    features = payload.get("features")
-    houses = payload.get("houses")
-    normalization = payload.get("normalization")
-    thetas = payload.get("thetas")
+    error: str | None = parse_payload(payload)
+    if (error is not None):
+        raise ValueError(
+            f"{path} is not a valid weigths file: bad '{error}' field"
+        )
 
-    if (not isinstance(features, list) or not features
-            or not all(isinstance(name, str) for name in features)):
-        raise ValueError(
-            f"{path} is not a valid weights file: bad 'features' field"
-        )
-    if (not isinstance(houses, list) or not houses
-            or not all(isinstance(house, str) for house in houses)):
-        raise ValueError(
-            f"{path} is not a valid weights file: bad 'houses' field"
-        )
-    if (len(set(houses)) != len(houses)):
-        raise ValueError(
-            f"{path} is not a valid weights file: duplicate house names"
-        )
-    if (not isinstance(normalization, dict)):
-        raise ValueError(
-            f"{path} is not a valid weights file: bad 'normalization' field"
-        )
-    if (not isinstance(thetas, dict)):
-        raise ValueError(
-            f"{path} is not a valid weights file: bad 'thetas' field"
-        )
+    features: list[str] = payload["features"]
+    houses: list[str] = payload["houses"]
+    normalization: dict[str, Any] = payload["normalization"]
+    thetas: dict[str, Any] = payload["thetas"]
 
     means = float_list(normalization.get("means"), "normalization.means")
     stds = float_list(normalization.get("stds"), "normalization.stds")
