@@ -3,7 +3,7 @@ from csv import Error as CsvError
 
 import srcs.describe.describe_display as render
 import srcs.helper.csv_reader as csv
-import srcs.helper.ft_utils as ft
+import srcs.helper.ft_math as ft
 
 
 def describe_columns(

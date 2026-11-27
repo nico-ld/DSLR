@@ -6,6 +6,8 @@ import math
 from operator import mul
 from pathlib import Path
 
+import srcs.helper.ft_math as ft
+
 # Only the features that carry information about the houses are kept:
 # - "Defense Against the Dark Arts" is an exact copy of "Astronomy"
 #   (Defense = -Astronomy / 100 in the dataset);
@@ -116,11 +118,9 @@ def compute_normalization(
         if (not values):
             raise ValueError(f"feature '{feature}' has no numeric value")
 
-        mean = sum(values) / len(values)
-        variance = sum((value - mean) ** 2 for value in values) / len(values)
-        std = math.sqrt(variance)
+        means.append(ft.mean(values))
 
-        means.append(mean)
+        std: float = ft.std(values)
         stds.append(std if std > 0.0 else 1.0)
     return (means, stds)
 
@@ -167,15 +167,6 @@ def extract_labels(
     return (labels)
 
 
-#of course, sigmoid is needed for going from a linear to a logistic regression
-def sigmoid(value: float) -> float:
-    """Logistic function g(z) = 1 / (1 + e^-z), with overflow protection."""
-    if (value < -35.0):
-        return (0.0)
-    if (value > 35.0):
-        return (1.0)
-    return (1.0 / (1.0 + math.exp(-value)))
-
 #linear regression calculus
 def linear_score(theta: list[float], features: list[float]) -> float:
     """Compute theta^T x, where theta[0] is the intercept."""
@@ -193,7 +184,7 @@ def logistic_loss(
 
     total = 0.0
     for features, target in zip(matrix, targets):
-        probability = sigmoid(linear_score(theta, features))
+        probability = ft.sigmoid(linear_score(theta, features))
         probability = min(max(probability, EPSILON), 1.0 - EPSILON)
         total -= (
             target * math.log(probability)
@@ -227,7 +218,7 @@ def train_binary_classifier(
 
     for _ in range(epochs):
         errors = [
-            sigmoid(linear_score(theta, features)) - target
+            ft.sigmoid(linear_score(theta, features)) - target
             for features, target in zip(matrix, targets)
         ]
         gradient = [sum(errors)]

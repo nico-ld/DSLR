@@ -7,7 +7,7 @@ def load_numeric_columns(path: str) -> dict[str, list[float]]:
     """Read a CSV and keep only the numeric columns, without missing values"""
 
     with open(path, newline="") as f:
-        reader = csv.DictReader(f)
+        reader: csv.DictReader = csv.DictReader(f)
         header: list[str] = list(reader.fieldnames or [])
         rows: list[dict[str, str]] = list(reader)
 

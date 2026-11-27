@@ -1,5 +1,5 @@
 import typing as tp
-from math import sqrt
+from math import exp, sqrt
 
 T = tp.TypeVar("T")
 
@@ -74,3 +74,12 @@ def percentile(lst: list[float], p: float) -> float:
     diff: float = sorted_lst[upper] - sorted_lst[lower]
 
     return (sorted_lst[lower] + fraction * diff)
+
+
+def sigmoid(value: float) -> float:
+    """Logistic function g(z) = 1 / (1 + e^-z), with overflow protection."""
+    if (value < -35.0):
+        return (0.0)
+    if (value > 35.0):
+        return (1.0)
+    return (1.0 / (1.0 + exp(-value)))
