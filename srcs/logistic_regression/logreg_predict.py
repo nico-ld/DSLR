@@ -16,30 +16,27 @@ houses.csv, formatted as follow:
 import sys
 from collections import Counter
 
+import srcs.helper.csv_reader as csv
+import srcs.helper.json_utils as json
+
 try:
     from srcs.logistic_regression.logreg_predict_helper import (
         DEFAULT_OUTPUT,
-        load_weights,
         predict_houses,
         write_predictions,
     )
     from srcs.logistic_regression.logreg_train_helper import (
         DEFAULT_WEIGHTS,
-        check_columns,
-        load_csv,
     )
 except ModuleNotFoundError:
     # Allows running the file directly: python srcs/.../logreg_predict.py ...
     from logreg_predict_helper import (
         DEFAULT_OUTPUT,
-        load_weights,
         predict_houses,
         write_predictions,
     )
     from logreg_train_helper import (
         DEFAULT_WEIGHTS,
-        check_columns,
-        load_csv,
     )
 
 USAGE: str = (
@@ -61,9 +58,9 @@ def main(argv: list[str]) -> int:
     output_path = argv[3] if len(argv) == 4 else DEFAULT_OUTPUT
 
     try:
-        model = load_weights(weights_path)
-        header, rows = load_csv(dataset_path)
-        check_columns(header, model["features"], dataset_path)
+        model = json.load_weights(weights_path)
+        header, rows = csv.load_csv(dataset_path)
+        csv.check_columns(header, model["features"], dataset_path)
         predictions = predict_houses(rows, model)
         write_predictions(rows, predictions, output_path)
     except ValueError as error:

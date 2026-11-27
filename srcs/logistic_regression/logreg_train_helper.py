@@ -1,11 +1,9 @@
 """Model and data utilities for the one-vs-all logistic regression."""
 
-import csv
-import json
 import math
 from operator import mul
-from pathlib import Path
 
+import srcs.helper.csv_reader as csv
 import srcs.helper.ft_math as ft
 
 # Only the features that carry information about the houses are kept:
@@ -45,56 +43,6 @@ DEFAULT_EPOCHS: int = 1000
 EPSILON: float = 1e-12
 
 
-def load_csv(path: str) -> tuple[list[str], list[dict[str, str]]]:
-    """Read a CSV file and return its header and its rows."""
-    try:
-        with open(path, newline="") as file:
-            #restval adds a blank line if a line as less fields than the header
-            reader = csv.DictReader(file, restval="")
-            # the [] also means None in python,
-            # needed so we check if there's no header without crashing
-            header = list(reader.fieldnames or [])
-            rows: list[dict[str, str]] = []
-            for line_number, row in enumerate(reader, start=2):
-                if None in row:
-                    raise ValueError(f"{path}:{line_number}: too many fields")
-                rows.append(row)
-    except OSError as error:
-        raise ValueError(
-            f"cannot open {path}: {error.strerror or error}"
-        ) from error
-    except csv.Error as error:
-        raise ValueError(f"{path}: {error}") from error
-
-    if (not header):
-        raise ValueError(f"{path}: empty file")
-    if (not rows):
-        raise ValueError(f"{path}: no data row")
-    return (header, rows)
-
-
-def check_columns(header: list[str], columns: list[str], path: str) -> None:
-    """Raise error when a required column is missing from a CSV."""
-    missing = [name for name in columns if name not in header]
-    if (missing):
-        raise ValueError(
-            f"{path}: missing column(s): {', '.join(missing)}"
-        )
-
-
-def to_float(raw: str | None) -> float | None:
-    """Convert a CSV cell to float, or return None if it is missing."""
-    if (raw is None):
-        return (None)
-    text = raw.strip()
-    if (not text or text.lower() == "nan"):
-        return (None)
-    try:
-        value = float(text)
-    except ValueError:
-        return (None)
-    return (value if math.isfinite(value) else None)
-
 #yeah, awful signature, but it works ?
 def compute_normalization(
     rows: list[dict[str, str]], features: tuple[str, ...]
@@ -110,7 +58,7 @@ def compute_normalization(
     for feature in features:
         values: list[float] = []
         for row in rows:
-            value = to_float(row.get(feature, ""))
+            value = csv.to_float(row.get(feature, ""))
             #ignoring missing values
             if (value is not None):
                 values.append(value)
@@ -144,7 +92,7 @@ def build_matrix(
     for row in rows:
         values: list[float] = []
         for index, feature in enumerate(features):
-            value = to_float(row.get(feature, ""))
+            value = csv.to_float(row.get(feature, ""))
             if (value is None):
                 value = means[index]
             values.append((value - means[index]) / stds[index])
@@ -271,46 +219,3 @@ def accuracy(predictions: list[int], labels: list[int]) -> float:
         if prediction == label
     )
     return (correct / len(labels))
-
-
-def save_weights(
-    path: str,
-    features: tuple[str, ...],
-    houses: tuple[str, ...],
-    means: list[float],
-    stds: list[float],
-    models: list[list[float]],
-    learning_rate: float,
-    epochs: int,
-    samples: int,
-) -> None:
-    """Write the trained weights and preprocessing data as JSON."""
-    payload = {
-        "features": list(features),
-        "houses": list(houses),
-        "normalization": {
-            "means": means,
-            "stds": stds,
-        },
-        "thetas": {
-            house: theta
-            for house, theta in zip(houses, models)
-        },
-        "training": {
-            "algorithm": "batch gradient descent",
-            "learning_rate": learning_rate,
-            "epochs": epochs,
-            "samples": samples,
-        },
-    }
-
-    try:
-        output = Path(path)
-        output.parent.mkdir(parents=True, exist_ok=True)
-        with open(output, "w") as file:
-            json.dump(payload, file, indent=2, allow_nan=False)
-            file.write("\n")
-    except OSError as error:
-        raise ValueError(
-            f"cannot write {path}: {error.strerror or error}"
-        ) from error

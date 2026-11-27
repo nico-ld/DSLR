@@ -10,6 +10,9 @@ gradient descent and writes the weights to models/weights.json by default.
 
 import sys
 
+import srcs.helper.csv_reader as csv
+import srcs.helper.json_utils as json
+
 try:
     from srcs.logistic_regression.logreg_train_helper import (
         DEFAULT_EPOCHS,
@@ -20,13 +23,10 @@ try:
         LABEL_COLUMN,
         accuracy,
         build_matrix,
-        check_columns,
         compute_normalization,
         extract_labels,
-        load_csv,
         logistic_loss,
         predict_labels,
-        save_weights,
         train_one_vs_all,
     )
 except ModuleNotFoundError:
@@ -40,13 +40,10 @@ except ModuleNotFoundError:
         LABEL_COLUMN,
         accuracy,
         build_matrix,
-        check_columns,
         compute_normalization,
         extract_labels,
-        load_csv,
         logistic_loss,
         predict_labels,
-        save_weights,
         train_one_vs_all,
     )
 
@@ -82,8 +79,8 @@ def main(argv: list[str]) -> int:
     weights_path = argv[2] if len(argv) == 3 else DEFAULT_WEIGHTS
 
     try:
-        header, rows = load_csv(dataset_path)
-        check_columns(header, [LABEL_COLUMN, *FEATURES], dataset_path)
+        header, rows = csv.load_csv(dataset_path)
+        csv.check_columns(header, [LABEL_COLUMN, *FEATURES], dataset_path)
 
         means, stds = compute_normalization(rows, FEATURES)
         matrix = build_matrix(rows, FEATURES, means, stds)
@@ -108,7 +105,7 @@ def main(argv: list[str]) -> int:
     train_accuracy = accuracy(predictions, labels)
 
     try:
-        save_weights(
+        json.save_weights(
             weights_path,
             FEATURES,
             HOUSES,
