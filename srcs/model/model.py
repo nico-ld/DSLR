@@ -1,0 +1,100 @@
+import json
+from pathlib import Path
+from typing import Any
+
+import srcs.helper.json_utils as ft
+
+
+def save_weights(
+    path: str,
+    features: tuple[str, ...],
+    houses: tuple[str, ...],
+    means: list[float],
+    stds: list[float],
+    models: list[list[float]],
+    learning_rate: float,
+    epochs: int,
+    samples: int,
+) -> None:
+    """Write the trained weights and preprocessing data as JSON."""
+    payload = {
+        "features": list(features),
+        "houses": list(houses),
+        "normalization": {
+            "means": means,
+            "stds": stds,
+        },
+        "thetas": {
+            house: theta
+            for house, theta in zip(houses, models)
+        },
+        "training": {
+            "algorithm": "batch gradient descent",
+            "learning_rate": learning_rate,
+            "epochs": epochs,
+            "samples": samples,
+        },
+    }
+
+    try:
+        output = Path(path)
+        output.parent.mkdir(parents=True, exist_ok=True)
+        with open(output, "w") as file:
+            json.dump(payload, file, indent=2, allow_nan=False)
+            file.write("\n")
+    except OSError as error:
+        raise ValueError(
+            f"cannot write {path}: {error.strerror or error}"
+        ) from error
+
+
+#load, validate and normalize json struct of a trained model
+def load_weights(path: str) -> dict:
+    """Load the weights file and check that it has the expected structure."""
+    payload: Any = ft.load_payload(path)
+
+    error: str | None = ft.parse_payload(payload)
+    if (error is not None):
+        raise ValueError(
+            f"{path} is not a valid weigths file: bad '{error}' field"
+        )
+
+    # Get values
+    features: list[str] = payload["features"]
+    houses: list[str] = payload["houses"]
+    normalization: dict[str, Any] = payload["normalization"]
+    thetas: dict[str, Any] = payload["thetas"]
+
+    means = ft.float_list(normalization.get("means"), "normalization.means")
+    stds = ft.float_list(normalization.get("stds"), "normalization.stds")
+    if (len(means) != len(features) or len(stds) != len(features)):
+        raise ValueError(
+            f"{path} is not a valid weights file: normalization size mismatch"
+        )
+    if (any(std <= 0.0 for std in stds)):
+        raise ValueError(
+            f"{path} is not a valid weights file: "
+            "non-positive standard deviation"
+        )
+    if (set(thetas) != set(houses)):
+        raise ValueError(
+            f"{path} is not a valid weights file: theta/house mismatch"
+        )
+
+    models: dict[str, list[float]] = {}
+    for house in houses:
+        theta = ft.float_list(thetas[house], f"thetas.{house}")
+        if (len(theta) != len(features) + 1):
+            raise ValueError(
+                f"{path} is not a valid weights file: bad theta size "
+                f"for {house}"
+            )
+        models[house] = theta
+
+    return ({
+        "features": features,
+        "houses": houses,
+        "means": means,
+        "stds": stds,
+        "thetas": models,
+    })
