@@ -8,6 +8,7 @@ help:
 	@printf "make install    - Create '.venv' dir and install dependencies\n"
 	@printf "make run        - Start the TUI\n"
 	@printf "make describe   - Execute describe.py file - WIP\n"
+	@printf "make histogram  - Execute histogram.py file - WIP\n"
 	@printf "make train      - Execute logreg_train.py file - WIP\n"
 	@printf "make predict    - Execute logreg_predict.py file - WIP\n"
 	@printf "make clean      - Clear cache\n"
@@ -24,6 +25,9 @@ run:
 
 describe:
 	@$(PYTHON) -m srcs.describe.describe $(ARGS)
+
+histogram:
+	@$(PYTHON) -m srcs.visualization.histogram $(ARGS)
 
 train:
 	@echo "Command not available for the moment"
