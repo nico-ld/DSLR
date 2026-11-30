@@ -46,7 +46,7 @@ def main(argv: list[str]) -> int:
         predictions = predict_houses(rows, model)
         write_predictions(rows, predictions, output_path)
     except ValueError as error:
-        print(f"Error: {error}", file=sys.stderr)
+        print(f"\033[91mError\033[0m: {error}", file=sys.stderr)
         return (1)
 
     counts = Counter(predictions)

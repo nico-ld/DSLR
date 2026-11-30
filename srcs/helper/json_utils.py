@@ -33,20 +33,21 @@ def load_payload(path: str) -> Any:
     return (payload)
 
 
-def parse_payload(payload) -> str | None:
-    for key_p, key_e in payload.keys(), EXPECTED.keys():
+def parse_payload(payload: dict[str, Any]) -> str | None:
+    """Return the name of the first invalid key, or None if all is valid"""
+    for key, expected_type in EXPECTED.items():
         # Check if name and type is right
-        if (key_p != key_e or not isinstance(payload[key_p], EXPECTED[key_e])):
-            return (key_p)
+        if (key not in payload or not isinstance(payload[key], expected_type)):
+            return (key)
 
         # No more test for dict
-        if (EXPECTED[key_e] == dict):
+        if (expected_type is dict):
             continue
 
         # Check if there is a list and if it's content is valid
-        if (not payload[key_p] 
-            or not all(isinstance(v, str) for v in payload[key_p])):
-            return (key_p)
+        if (not payload[key] 
+                or not all(isinstance(v, str) for v in payload[key])):
+            return (key)
 
     return (None)
 

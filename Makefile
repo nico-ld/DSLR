@@ -30,14 +30,16 @@ histogram:
 	@$(PYTHON) -m srcs.visualization.histogram $(ARGS)
 
 train:
-	@echo "Command not available for the moment"
+	@$(PYTHON) -m srcs.logistic_regression.logreg_train $(ARGS)
 
 predict:
-	@echo "Command not available for the moment"
+	@$(PYTHON) -m srcs.logistic_regression.logreg_predict $(ARGS)
 
 clean:
 	@printf "Cleaning workspace..\033[2m\n\t\033[s"
 	@find -type d -name "__pycache__" -prune -printf "\033[u\033[0KRemoving: " -print0 -exec rm -rf -- {} +
+	@printf "\033[u\033[0KRemoving: houses.csv"
+	@rm -rf houses.csv
 	@printf "\033[0m\nWorkspace cleaned !\n"
 
 fclean: clean

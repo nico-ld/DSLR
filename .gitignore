@@ -128,5 +128,5 @@ ipython_config.py
 
 models/
 output/
-bin/
+houses.csv
 .venv/
