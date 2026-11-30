@@ -9,6 +9,7 @@ FEATURES: tuple[str, ...] = (
     "Arithmancy",
     "Astronomy",
     "Herbology",
+    "Defense Against the Dark Arts",
     "Divination",
     "Muggle Studies",
     "Ancient Runes",
@@ -21,47 +22,29 @@ FEATURES: tuple[str, ...] = (
 )
 
 
-def split_houses(
-    header: list[str], rows: list[dict[str, str]], path: str
-) -> dict[str, list[dict[str, float]]]:
-    ret: dict[str, list[dict[str, float]]] = {
-        "Gryffindor": [],
-        "Hufflepuff": [],
-        "Ravenclaw": [],
-        "Slytherin": [],
-    }
+def sort_in_house(
+    header: list[str], rows: list[dict[str, str]], path: str, house: str
+) -> dict[str, list[float]]:
+    """Sort scores from a given house in a dict: {feature, list of score}"""
+    ret: dict[str, list[float]] = {feature: [] for feature in FEATURES}
 
-    invalid_rows: int = 0
     for row in rows:
-        # Check if there is every expected columns
+        # Check if there is every expected columns for the wanted house
         try:
             csv.check_columns(header, list(row.keys()), path)
+            if (row["Hogwarts House"] != house):
+                raise ValueError
         except ValueError:
-            invalid_rows += 1
             continue
 
-        # Check if house is valid
-        if (row["Hogwarts House"] not in HOUSES):
-            invalid_rows += 1
-            continue
-
-        # Add values by row if every values is correct
-        try:
-            tmp: dict[str, float] = {}
-            for column, value in row.items():
-                if (column not in FEATURES):
-                    continue
-
+        # Add value of each feature in right column
+        for column, value in row.items():
+            if (column in FEATURES):
                 converted: float | None = csv.to_float(value)
-                tmp[column] = float('NaN') if converted is None else converted
+                ret[column].append(
+                    float('NaN') if converted is None else converted
+                )
 
-            ret[row["Hogwarts House"]].append(tmp)
-        except ValueError:
-            invalid_rows += 1
-
-
-    if (invalid_rows > 0):
-        print(f"\033[33m[WARNING] -\033[0m {invalid_rows} rows have been ignored (invalid formats)")
     return (ret)
 
 
@@ -72,17 +55,19 @@ def histogram(path: str = "data/dataset_train.csv") -> None:
         print(f"\033[91mError\033[0m: {err}")
         return
 
-    splited: dict[str, list[dict[str, float]]] = (
-        split_houses(datas[0], datas[1], path)
-    )
+    datas_sorted: dict[str, dict[str, list[float]]] = {}
+    for house in HOUSES:
+        datas_sorted[house] = sort_in_house(
+            datas[0], datas[1], path, house
+        )
 
-    for house, scores in splited.items():
-        print(house)
-        print("-----")
-        for dict in  scores:
-            print(dict)
-            print()
-        print("\n\n==============\n\n")
+    for house, features in datas_sorted.items():
+        print(f"{house} scores : ")
+        for column, scores in features.items():
+            print(f"Feature: {column}")
+            print(scores)
+            print("\n - - - \n")
+        print("\n\n=================\n\n")
 
 
 if (__name__ == "__main__"):
