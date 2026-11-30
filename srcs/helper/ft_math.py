@@ -1,10 +1,19 @@
 import typing as tp
-from math import exp, sqrt
+from math import exp, sqrt, isfinite
 
 T = tp.TypeVar("T")
 
 def mean(lst: list[float]) -> float:
-    return (sum(lst) / len(lst))
+    total: float = 0
+    size: int = 0
+
+    for num in lst:
+        if (isfinite(num)):
+            total += num
+            size += 1
+    if (size == 0):
+        raise ValueError
+    return (total / size)
 
 
 def max(lst: tp.Iterable[T]) -> T:
@@ -32,13 +41,21 @@ Return the standard deviation
 The standard deviation measures how spread out values are around the mean.
 """
 def std(lst: list[float]) -> float:
-    n: int = len(lst)
-    if (n == 0):
+    n: int = 0
+    for num in lst:
+        if (isfinite(num)):
+            n += 1
+    if (n < 2):
         return (0.0)
 
     mean_t: float = mean(lst)
-    variance: float = sum((x - mean_t) ** 2 for x in lst) / n
-    return (sqrt(variance))
+    # variance: float = sum((x - mean_t) ** 2 for x in lst) / n
+    total: float = 0
+    for x in lst:
+        if (x != x):
+            continue
+        total += (x - mean_t) ** 2
+    return (sqrt(total / (n - 1)))
 
 
 """

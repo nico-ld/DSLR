@@ -24,9 +24,9 @@ FEATURES: tuple[str, ...] = (
 
 def sort_in_house(
     header: list[str], rows: list[dict[str, str]], path: str, house: str
-) -> dict[str, list[float]]:
-    """Sort scores from a given house in a dict: {feature, list of score}"""
-    ret: dict[str, list[float]] = {feature: [] for feature in FEATURES}
+) -> dict[str, float]:
+    """Sort scores from a given house in a dict: {feature, score deviance}"""
+    tmp: dict[str, list[float]] = {feature: [] for feature in FEATURES}
 
     for row in rows:
         # Check if there is every expected columns for the wanted house
@@ -41,9 +41,13 @@ def sort_in_house(
         for column, value in row.items():
             if (column in FEATURES):
                 converted: float | None = csv.to_float(value)
-                ret[column].append(
+                tmp[column].append(
                     float('NaN') if converted is None else converted
                 )
+
+    ret: dict[str, float] = {}
+    for feature in FEATURES:
+        ret[feature] = ft.std(tmp[feature])
 
     return (ret)
 
@@ -55,18 +59,16 @@ def histogram(path: str = "data/dataset_train.csv") -> None:
         print(f"\033[91mError\033[0m: {err}")
         return
 
-    datas_sorted: dict[str, dict[str, list[float]]] = {}
+    datas_sorted: dict[str, dict[str, float]] = {}
     for house in HOUSES:
         datas_sorted[house] = sort_in_house(
             datas[0], datas[1], path, house
         )
 
     for house, features in datas_sorted.items():
-        print(f"{house} scores : ")
-        for column, scores in features.items():
-            print(f"Feature: {column}")
-            print(scores)
-            print("\n - - - \n")
+        print(f"{house} scores deviance : ")
+        for column, deviance in features.items():
+            print(f"Feature: {column} -> {deviance}")
         print("\n\n=================\n\n")
 
 
