@@ -145,35 +145,15 @@ def features_selection() -> tuple[int, int]:
 
 def main(path: str = "data/dataset_train.csv"):
     try:
-        datas: tuple[list[str], list[dict[str, str]]] = csv.load_csv(path)
+        datas: tuple[list[str], dict[str, list[float]]] = (
+            csv.load_features(path)
+        )
+
+        a, b = features_selection()
+        scatter_plot(datas[1], FEATURES[a], FEATURES[b], datas[0])
     except (OSError, CsvError) as err:
         print(f"\033[91mError\033[0m: {err}")
         return
-
-    houses: list[str] = []
-    features: dict[str, list[float]] = {
-        feature: [] for feature in FEATURES
-    }
-
-    for row in datas[1]:
-        try:
-            csv.check_columns(datas[0], list(row.keys()), path)
-            if (row["Hogwarts House"] not in HOUSES):
-                raise ValueError
-            houses.append(row["Hogwarts House"])
-        except ValueError:
-            continue
-
-        for column, value in  row.items():
-            if (column not in FEATURES):
-                continue
-            converted: float | None = csv.to_float(value)
-            features[column].append(
-                float('nan') if converted is None else converted
-            )
-
-    a, b = features_selection()
-    scatter_plot(features, FEATURES[a], FEATURES[b], houses)
 
 
 if (__name__ == "__main__"):

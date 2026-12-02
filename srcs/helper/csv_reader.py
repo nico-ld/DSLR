@@ -1,6 +1,8 @@
 import csv
 import math
 
+from srcs.helper.hogwarts_constants import FEATURES, HOUSES
+
 MISSING: tuple[str, ...] = ("", "nan", "NaN", "NAN")
 
 
@@ -81,3 +83,35 @@ def to_float(raw: str | None) -> float | None:
     except ValueError:
         return (None)
     return (value if math.isfinite(value) else None)
+
+
+def load_features(path: str) -> tuple[list[str], dict[str, list[float]]]:
+    """Return value of a csv row by row aligned by student
+
+    path: path to csv
+    """
+    datas: tuple[list[str], list[dict[str, str]]] = load_csv(path)
+
+    houses: list[str] = []
+    features: dict[str, list[float]] = {
+        feature: [] for feature in FEATURES
+    }
+
+    for row in datas[1]:
+        try:
+            check_columns(datas[0], list(row.keys()), path)
+            if (row["Hogwarts House"] not in HOUSES):
+                raise ValueError
+            houses.append(row["Hogwarts House"])
+        except ValueError:
+            continue
+
+        for column, value in  row.items():
+            if (column not in FEATURES):
+                continue
+            converted: float | None = to_float(value)
+            features[column].append(
+                float('nan') if converted is None else converted
+            )
+
+    return (houses, features)
