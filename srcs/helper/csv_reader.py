@@ -3,6 +3,22 @@ import math
 
 MISSING: tuple[str, ...] = ("", "nan", "NaN", "NAN")
 
+FEATURES: tuple[str, ...] = (
+    "Arithmancy",
+    "Astronomy",
+    "Herbology",
+    "Defense Against the Dark Arts",
+    "Divination",
+    "Muggle Studies",
+    "Ancient Runes",
+    "History of Magic",
+    "Transfiguration",
+    "Potions",
+    "Care of Magical Creatures",
+    "Charms",
+    "Flying",
+)
+
 
 def load_numeric_columns(path: str) -> dict[str, list[float]]:
     """Read a CSV and keep only the numeric columns, without missing values"""

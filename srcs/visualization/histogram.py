@@ -7,22 +7,6 @@ import srcs.helper.csv_reader as csv
 import srcs.helper.ft_math as ft
 from srcs.logistic_regression.logreg_train_helper import HOUSES
 
-FEATURES: tuple[str, ...] = (
-    "Arithmancy",
-    "Astronomy",
-    "Herbology",
-    "Defense Against the Dark Arts",
-    "Divination",
-    "Muggle Studies",
-    "Ancient Runes",
-    "History of Magic",
-    "Transfiguration",
-    "Potions",
-    "Care of Magical Creatures",
-    "Charms",
-    "Flying",
-)
-
 HOUSE_COLORS: dict[str, str] = {
     "Gryffindor": "red",
     "Hufflepuff": "gold",
@@ -37,7 +21,7 @@ def sort_in_house(
     header: list[str], rows: list[dict[str, str]], path: str, house: str
 ) -> dict[str, list[float]]:
     """Sort scores from a given house in a dict: {feature, score deviance}"""
-    ret: dict[str, list[float]] = {feature: [] for feature in FEATURES}
+    ret: dict[str, list[float]] = {feature: [] for feature in csv.FEATURES}
 
     for row in rows:
         # Check if there is every expected columns for the wanted house
@@ -51,7 +35,7 @@ def sort_in_house(
         # Add value of each feature, missing values are skipped: a course
         # histogram doesn't need the other courses of the student
         for column, value in row.items():
-            if (column in FEATURES):
+            if (column in csv.FEATURES):
                 converted: float | None = csv.to_float(value)
                 if (converted is not None and converted == converted):
                     ret[column].append(converted)
@@ -65,7 +49,7 @@ def get_homogeneity(
     """Std of the house means / overall str, per course (lower = more alike)"""
     ret: dict[str, float] = {}
 
-    for feature in FEATURES:
+    for feature in csv.FEATURES:
         house_means: list[float] = [
             ft.mean(scores[house][feature]) for house in HOUSES
         ]
@@ -93,7 +77,7 @@ def plot(
     fig, axes = plt.subplots(4, 4, figsize=(18, 12))
     flat_axes = list(axes.flat)
 
-    for ax, feature in zip(flat_axes, FEATURES):
+    for ax, feature in zip(flat_axes, csv.FEATURES):
         every_score: list[float] = [
             s for house in HOUSES for s in scores[house][feature]
         ]
@@ -114,7 +98,7 @@ def plot(
         ax.tick_params(labelsize=7)
 
     # Hide unused subplots (13 courses in a 4x4 grid)
-    for ax in flat_axes[len(FEATURES):]:
+    for ax in flat_axes[len(csv.FEATURES):]:
         ax.axis("off")
 
     handles, labels = flat_axes[0].get_legend_handles_labels()
