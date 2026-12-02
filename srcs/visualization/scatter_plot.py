@@ -5,7 +5,7 @@ from math import sqrt
 import matplotlib.pyplot as plt
 
 import srcs.helper.csv_reader as csv
-from srcs.logistic_regression.logreg_train_helper import FEATURES, HOUSES
+from srcs.helper.hogwarts_constants import FEATURES, HOUSES
 
 
 def paired_values(
@@ -115,12 +115,12 @@ def features_selection() -> tuple[int, int]:
         print(
             "\033[uSelect the " +
             str("first " if feat1 is None else "second ") +
-            f"feature [0 - {len(csv.FEATURES) - 1}]"
+            f"feature [0 - {len(FEATURES) - 1}]"
         )
 
         # Print every features
-        for index in range(len(csv.FEATURES)):
-            print(f"{index} - {csv.FEATURES[index]}")
+        for index in range(len(FEATURES)):
+            print(f"{index} - {FEATURES[index]}")
 
         # In case of error
         if (error_msg is not None):
@@ -130,7 +130,7 @@ def features_selection() -> tuple[int, int]:
         # User Choice
         try:
             feat = int(input(" >> "))
-            if (feat < 0 or feat > len(csv.FEATURES) - 1):
+            if (feat < 0 or feat > len(FEATURES) - 1):
                 raise IndexError
             if (feat1 is None):
                 feat1 = feat
@@ -152,7 +152,7 @@ def main(path: str = "data/dataset_train.csv"):
 
     houses: list[str] = []
     features: dict[str, list[float]] = {
-        feature: [] for feature in csv.FEATURES
+        feature: [] for feature in FEATURES
     }
 
     for row in datas[1]:
@@ -165,7 +165,7 @@ def main(path: str = "data/dataset_train.csv"):
             continue
 
         for column, value in  row.items():
-            if (column not in csv.FEATURES):
+            if (column not in FEATURES):
                 continue
             converted: float | None = csv.to_float(value)
             features[column].append(
@@ -173,7 +173,7 @@ def main(path: str = "data/dataset_train.csv"):
             )
 
     a, b = features_selection()
-    scatter_plot(features, csv.FEATURES[a], csv.FEATURES[b], houses)
+    scatter_plot(features, FEATURES[a], FEATURES[b], houses)
 
 
 if (__name__ == "__main__"):

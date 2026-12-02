@@ -6,31 +6,6 @@ from operator import mul
 import srcs.helper.csv_reader as csv
 import srcs.helper.ft_math as ft
 
-# Only the features that carry information about the houses are kept:
-# - "Defense Against the Dark Arts" is an exact copy of "Astronomy"
-#   (Defense = -Astronomy / 100 in the dataset);
-# - "Arithmancy" and "Care of Magical Creatures" do not separate the houses.
-# You cheeky dataset creators, i'll find where you live
-FEATURES: tuple[str, ...] = (
-    "Astronomy",
-    "Herbology",
-    "Divination",
-    "Muggle Studies",
-    "Ancient Runes",
-    "History of Magic",
-    "Transfiguration",
-    "Potions",
-    "Charms",
-    "Flying",
-)
-
-HOUSES: tuple[str, ...] = (
-    "Gryffindor",
-    "Hufflepuff",
-    "Ravenclaw",
-    "Slytherin",
-)
-
 LABEL_COLUMN: str = "Hogwarts House"
 INDEX_COLUMN: str = "Index"
 

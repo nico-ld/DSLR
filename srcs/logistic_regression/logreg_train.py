@@ -11,6 +11,7 @@ gradient descent and writes the weights to models/weights.json by default.
 import sys
 
 import srcs.helper.csv_reader as csv
+from srcs.helper.hogwarts_constants import HOUSES, OPTIMIZED_FEATURES
 from srcs.logistic_regression.logreg_train_helper import *
 from srcs.model.model import save_weights
 
@@ -47,10 +48,12 @@ def main(argv: list[str]) -> int:
 
     try:
         header, rows = csv.load_csv(dataset_path)
-        csv.check_columns(header, [LABEL_COLUMN, *FEATURES], dataset_path)
+        csv.check_columns(
+            header, [LABEL_COLUMN, *OPTIMIZED_FEATURES], dataset_path
+        )
 
-        means, stds = compute_normalization(rows, FEATURES)
-        matrix = build_matrix(rows, FEATURES, means, stds)
+        means, stds = compute_normalization(rows, OPTIMIZED_FEATURES)
+        matrix = build_matrix(rows, OPTIMIZED_FEATURES, means, stds)
         labels = extract_labels(rows, HOUSES)
     except ValueError as error:
         print(f"Error: {error}", file=sys.stderr)
@@ -74,7 +77,7 @@ def main(argv: list[str]) -> int:
     try:
         save_weights(
             weights_path,
-            FEATURES,
+            OPTIMIZED_FEATURES,
             HOUSES,
             means,
             stds,
