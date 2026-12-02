@@ -33,6 +33,9 @@ histogram:
 scatter_plot:
 	@$(PYTHON) -m srcs.visualization.scatter_plot $(ARGS)
 
+pair_plot:
+	@$(PYTHON) -m srcs.visualization.pair_plot $(ARGS)
+
 train:
 	@$(PYTHON) -m srcs.logistic_regression.logreg_train $(ARGS)
 
@@ -52,4 +55,8 @@ fclean: clean
 uninstall: fclean
 	@rm -rf .venv
 
-.PHONY: help install run describe histogram scatter_plot train predict clean fclean uninstall
+.PHONY: help install run \
+		describe histogram \
+		scatter_plot pair_plot \
+		train predict clean \
+		fclean uninstall
