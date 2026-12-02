@@ -4,16 +4,17 @@ PIP		:= $(PYTHON) -m pip
 
 help:
 	@printf "Usage:\n"
-	@printf "make help       - Display Makfile commands\n"
-	@printf "make install    - Create '.venv' dir and install dependencies\n"
-	@printf "make run        - Start the TUI\n"
-	@printf "make describe   - Execute describe.py file - WIP\n"
-	@printf "make histogram  - Execute histogram.py file - WIP\n"
-	@printf "make train      - Execute logreg_train.py file - WIP\n"
-	@printf "make predict    - Execute logreg_predict.py file - WIP\n"
-	@printf "make clean      - Clear cache\n"
-	@printf "make fclean     - Call 'make clean' and remove models\n"
-	@printf "make uninstall  - Call 'make fclean' and remove '.venv'\n"
+	@printf "make help         - Display Makfile commands\n"
+	@printf "make install      - Create '.venv' dir and install dependencies\n"
+	@printf "make run          - Start the TUI\n"
+	@printf "make describe     - Execute describe.py file\n"
+	@printf "make histogram    - Execute histogram.py file\n"
+	@printf "make scatter_plot - Execute scatter_plot.py file\n"
+	@printf "make train        - Execute logreg_train.py file\n"
+	@printf "make predict      - Execute logreg_predict.py file\n"
+	@printf "make clean        - Clear cache\n"
+	@printf "make fclean       - Call 'make clean' and remove models\n"
+	@printf "make uninstall    - Call 'make fclean' and remove '.venv'\n"
 
 install:
 	@python3 -m venv $(VENV)
@@ -28,6 +29,9 @@ describe:
 
 histogram:
 	@$(PYTHON) -m srcs.visualization.histogram $(ARGS)
+
+scatter_plot:
+	@$(PYTHON) -m srcs.visualization.scatter_plot $(ARGS)
 
 train:
 	@$(PYTHON) -m srcs.logistic_regression.logreg_train $(ARGS)
@@ -48,4 +52,4 @@ fclean: clean
 uninstall: fclean
 	@rm -rf .venv
 
-.PHONY: help install run describe train predict clean fclean uninstall
+.PHONY: help install run describe histogram scatter_plot train predict clean fclean uninstall
