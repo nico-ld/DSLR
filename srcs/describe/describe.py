@@ -28,20 +28,18 @@ def describe_columns(
 
 def describe(path: str) -> None:
     try:
-        columns = csv.load_numeric_columns(path)
+        datas: tuple[list[str], dict[str, list[float]]] = (
+            csv.load_features(path)
+        )
+
+        render.print_describe(describe_columns(datas[1]))
     except (OSError, CsvError) as e:
         print(f"\033[91mError\033[0m: {e}")
         return
 
-    if (not columns):
-        print("\033[91mError\033[0m: no numeric column found")
-        return
-
-    render.print_describe(describe_columns(columns))
-
 
 if (__name__ == "__main__"):
-    if (len(sys.argv) != 2):
+    if (len(sys.argv) == 2):
+        describe(sys.argv[1])
+    else:
         print("\033[91mError\033[0m: Usage: make describe <dataset>")
-        sys.exit(1)
-    describe(sys.argv[1])

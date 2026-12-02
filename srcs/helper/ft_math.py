@@ -1,5 +1,5 @@
 import typing as tp
-from math import exp, sqrt, isfinite
+from math import exp, isfinite, sqrt
 
 T = tp.TypeVar("T")
 
@@ -21,7 +21,8 @@ def max(lst: tp.Iterable[T]) -> T:
     max: T = next(it)
 
     for ele in it:
-        max = ele if ele > max else max
+        if (isfinite(ele)):
+            max = ele if ele > max else max
     return (max)
 
 def min(lst: tp.Iterable[T]) -> T:
@@ -29,7 +30,8 @@ def min(lst: tp.Iterable[T]) -> T:
     min: T = next(it)
 
     for ele in it:
-        min = ele if ele < min else min
+        if (isfinite(ele)):
+            min = ele if ele < min else min
     return (min)
 
 
@@ -68,13 +70,16 @@ observations falls. This is calculated with linear interpolation method,
 which is the default in NumPy.
 """
 def percentile(lst: list[float], p: float) -> float:
-    if (not lst):
-        return (0.0)
     if (p < 0 or p > 100):
         raise ValueError("Percentile must be between 0 and 100")
 
-    # The list have to be sorted
-    sorted_lst: list[float] = sorted(lst)
+    # NaN must be removed before sorting: comparisons with NaN are
+    # always False, so sorted() would return a wrongly ordered list
+    sorted_lst: list[float] = sorted(x for x in lst if x == x)
+
+    # Empty list, or only NaN
+    if (not sorted_lst):
+        return (0.0)
 
     # Calculate the position of the percentile
     index: float = (len(sorted_lst) - 1) * p / 100

@@ -4,7 +4,7 @@ from csv import Error as CsvError
 import matplotlib.pyplot as plt
 
 import srcs.helper.csv_reader as csv
-from srcs.helper.hogwarts_constants import FEATURES, HOUSES, HOUSES_COLORS
+from srcs.helper.hogwarts_constants import HOUSES_COLORS
 
 
 def pair_plot(

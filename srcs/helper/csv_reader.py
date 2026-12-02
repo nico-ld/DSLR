@@ -3,36 +3,6 @@ import math
 
 from srcs.helper.hogwarts_constants import FEATURES, HOUSES
 
-MISSING: tuple[str, ...] = ("", "nan", "NaN", "NAN")
-
-
-def load_numeric_columns(path: str) -> dict[str, list[float]]:
-    """Read a CSV and keep only the numeric columns, without missing values"""
-
-    with open(path, newline="") as f:
-        reader: csv.DictReader = csv.DictReader(f)
-        header: list[str] = list(reader.fieldnames or [])
-        rows: list[dict[str, str]] = list(reader)
-
-    columns: dict[str, list[float]] = {}
-    for name in header:
-
-        # Get value from each row for each column
-        raw: list[str] = []
-        for row in rows:
-            if (row[name] is not None and row[name].strip() not in MISSING):
-                raw.append(row[name].strip())
-
-        if (not raw):
-            continue
-
-        try:
-            # fill columns with every values
-            columns[name] = [float(v) for v in raw]
-        except ValueError:
-            continue # at least one value is not a number -> not numeric
-    return (columns)
-
 
 def load_csv(path: str) -> tuple[list[str], list[dict[str, str]]]:
     """Read a CSV file and return its header and its rows."""
@@ -85,18 +55,25 @@ def to_float(raw: str | None) -> float | None:
     return (value if math.isfinite(value) else None)
 
 
-def load_features(path: str) -> tuple[list[str], dict[str, list[float]]]:
+def load_features(
+    path: str, add_index: bool = False
+) -> tuple[list[str], dict[str, list[float]]]:
     """Return value of a csv row by row aligned by student
 
     path: path to csv
     """
     datas: tuple[list[str], list[dict[str, str]]] = load_csv(path)
 
+    # Boolean used for describe function, avoid two similar functions
+    columns: tuple[str, ...] = (*FEATURES, "Index") if add_index else FEATURES
+
+    # Init lists
     houses: list[str] = []
     features: dict[str, list[float]] = {
-        feature: [] for feature in FEATURES
+        feature: [] for feature in columns
     }
 
+    # Add a row only if House is valid
     for row in datas[1]:
         try:
             check_columns(datas[0], list(row.keys()), path)
@@ -107,11 +84,13 @@ def load_features(path: str) -> tuple[list[str], dict[str, list[float]]]:
             continue
 
         for column, value in  row.items():
-            if (column not in FEATURES):
+            if (column not in columns):
                 continue
+
+            # If value is invalid or missing, just add NaN
             converted: float | None = to_float(value)
             features[column].append(
-                float('nan') if converted is None else converted
+                float('NaN') if converted is None else converted
             )
 
     return (houses, features)
