@@ -1,3 +1,12 @@
+"""histogram.py - Wich Howarts course has a homogeneous score
+distribution between the four houses ?
+
+Data flow :
+    CSV file -> sort_in_house -> scores[house][course] = list of scores
+             -> get_homogeneity -> ratio[course] = one number per course
+             -> plot (histograms + ratios in the titles)
+"""
+
 import sys
 from csv import Error as CsvError
 
@@ -7,33 +16,43 @@ import srcs.helper.csv_reader as csv
 import srcs.helper.ft_math as ft
 from srcs.helper.hogwarts_constants import FEATURES, HOUSES, HOUSES_COLORS
 
+# Number of bar in each histogram
 BINS: int = 20
 
 
 def sort_in_house(
     header: list[str], rows: list[dict[str, str]], path: str
 ) -> dict[str, dict[str, list[float]]]:
-    """Sort scores from a given house in a dict: {feature, score deviance}
+    """Group the scores by house, then by course.
 
-    header: list of features name
-    row: list of dictionnary {feature: value}
-    path: path to csv
+    header: names of the CSV columns
+    row: one dictionary per student, {column name: value as a string}
+    path: path to csv (only used in the error messsage)
+
+    Returns: {house: {course [score, score, ...]}}
+    Example: scores ["Gryffindor"]["Potions"] is the list of the Potions
+    scores of every Gryffindor student that has one.
     """
+    # Start with an empty list for every (house, course) pair, so the
+    # code below can append without checking if the list exists
     scores: dict[str, dict[str, list[float]]] = {
         house: {feature: [] for feature in FEATURES} for house in HOUSES
     }
 
+    # Check if the file has the expected format
     if (rows):
         csv.check_columns(header, list(rows[0].keys()), path)
 
     for row in rows:
-        # Get the right house dictionnary
+        # Get the dictionary of this student's house.
+        # .get() gives None if the house is unknown (empty, typo...)
         house_scores = scores.get(row["Hogwarts House"])
         if (house_scores is None):
             continue
 
         # Missing values are skipped: a course historgram doesn't need
-        # the other courses of a student
+        # the other courses of a student. So a student with a missing
+        # Arithmancy score still counts in the Potions histogram
         for feature in FEATURES:
             converted: float | None = csv.to_float(row[feature])
             if (converted is not None and converted == converted):
@@ -45,26 +64,52 @@ def sort_in_house(
 def get_homogeneity(
     scores: dict[str, dict[str, list[float]]]
 ) -> dict[str, float]:
-    """Std of the house means / overall str, per course (lower = more alike)"""
+    """Homogeneity ratio per course (lower = houses more alike).
+
+    ratio = std(mean of each house) / std(all scores of the course)
+
+    - Numerator: how far apart the four house averages are.
+    - Denominator: how spread out the scores of the course are overall.
+      Dividing by it makes the ratio independent of the course scale
+      (a course graded around 1000 and one graded around 5 become comparable).
+
+    ~0   -> the four house means are almost equal: homogeneous course
+    high -> the house means are far apart: the course separates houses
+    """
     ret: dict[str, float] = {}
 
     for feature in FEATURES:
+        # One average per house for this course (4 numbers)
         house_means: list[float] = [
             ft.mean(scores[house][feature]) for house in HOUSES
         ]
+
+        # Scores of the four houses merged in a single list
         every_score: list[float] = [
             s for house in HOUSES for s in scores[house][feature]
         ]
         overall: float = ft.std(every_score)
+
+        # If overall is 0 (no data, or all scores equal), we avoid the
+        # division by zero and return 0.0
         ret[feature] = ft.std(house_means) / overall if overall > 0 else 0.0
 
     return (ret)
 
 
 def get_bins(values: list[float], nb_bins: int = BINS) -> list[float]:
-    """Same bin edges for every house, so the historgrams are comparable"""
+    """Compute the bin edges of a histogram, from min to max of values.
+
+    The same edges are used for the four houses of a course. If each house
+    had its own bins, the bars would not line up and the shapes could not be
+    compared.
+
+    Returns nb_bins + 1 edges (nb_bins bars need nb_bins + 1 limits).
+    """
     low: float = min(values)
     high: float = max(values)
+
+    # "or 1.0" avoids a width of 0 if every value is identical
     width: float = (high - low) / nb_bins or 1.0
     return ([low + i * width for i in range(nb_bins + 1)])
 
@@ -72,21 +117,34 @@ def get_bins(values: list[float], nb_bins: int = BINS) -> list[float]:
 def plot(
     scores: dict[str, dict[str, list[float]]], ratios: dict[str, float]
 )-> None:
+    """Draw one subplot per course, with the four house overlaid."""
+    # Course with the lowest ratio = the most homogeneous one
     best: str = min(ratios, key=lambda name: ratios[name])
+
+    # 4x4 grid = 16 cells for 13 courses (the last 3 stay empty)
     fig, axes = plt.subplots(4, 4, figsize=(18, 12))
     flat_axes = list(axes.flat)
 
+    # zip stops at the shortest list, so only the first 13 cells are used
     for ax, feature in zip(flat_axes, FEATURES):
         every_score: list[float] = [
             s for house in HOUSES for s in scores[house][feature]
         ]
+        # Same bins for the four houses of this course
         bins: list[float] = get_bins(every_score)
+
+        # four histograms drawn on the same axes = overlay
         for house in HOUSES:
             ax.hist(
-                scores[house][feature], bins, alpha=0.5, density=True,
+                scores[house][feature], bins,
+                alpha=0.5,      # half transparent: overlaps stay visible
+                density=True,   # area = 1 for each house, so the
+                                # different house sizes don't distort
+                                # The comparison (y axis is not a count)
                 color=HOUSES_COLORS[house], label=house
             )
 
+        # Best course is written in bold red in its title
         is_best:bool = (feature == best)
         ax.set_title(
             f"{feature}\nratio = {ratios[feature]:.3f}",
@@ -102,11 +160,12 @@ def plot(
 
     handles, labels = flat_axes[0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="lower right", fontsize=11)
-    plt.tight_layout()
+    plt.tight_layout() # Avoid overlapping titles and labels
     plt.show()
 
 
 def histogram(path: str = "data/dataset_train.csv") -> None:
+    """Entry point: load the csv and show the plot"""
     try:
         datas: tuple[list[str], list[dict[str, str]]] = csv.load_csv(path)
     except (OSError, CsvError) as err:
@@ -116,10 +175,7 @@ def histogram(path: str = "data/dataset_train.csv") -> None:
     scores: dict[str, dict[str, list[float]]] = sort_in_house(
         datas[0], datas[1], path
     )
-
     ratios: dict[str, float] = get_homogeneity(scores)
-    for feature, ratio in sorted(ratios.items(), key=lambda kv: kv[1]):
-        print(f"{feature}: {ratio:.4f}")
 
     plot(scores, ratios)
 
