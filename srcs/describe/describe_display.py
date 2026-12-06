@@ -1,5 +1,4 @@
-"""
-Manage the render part of describe function.
+"""Manage the render part of describe function.
 
 Main function: 
     print_describe() -> take a dictonary (numerics columns of the dataset)

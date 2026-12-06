@@ -61,11 +61,12 @@ def load_features(
     """Return value of a csv row by row aligned by student
 
     path: path to csv
+    add_index: boolean to 
     """
     datas: tuple[list[str], list[dict[str, str]]] = load_csv(path)
 
     # Boolean used for describe function, avoid two similar functions
-    columns: tuple[str, ...] = (*FEATURES, "Index") if add_index else FEATURES
+    columns: tuple[str, ...] = ("Index", *FEATURES) if add_index else FEATURES
 
     # Init lists
     houses: list[str] = []

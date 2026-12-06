@@ -11,29 +11,35 @@ BINS: int = 20
 
 
 def sort_in_house(
-    header: list[str], rows: list[dict[str, str]], path: str, house: str
-) -> dict[str, list[float]]:
-    """Sort scores from a given house in a dict: {feature, score deviance}"""
-    ret: dict[str, list[float]] = {feature: [] for feature in FEATURES}
+    header: list[str], rows: list[dict[str, str]], path: str
+) -> dict[str, dict[str, list[float]]]:
+    """Sort scores from a given house in a dict: {feature, score deviance}
+
+    header: list of features name
+    row: list of dictionnary {feature: value}
+    path: path to csv
+    """
+    scores: dict[str, dict[str, list[float]]] = {
+        house: {feature: [] for feature in FEATURES} for house in HOUSES
+    }
+
+    if (rows):
+        csv.check_columns(header, list(rows[0].keys()), path)
 
     for row in rows:
-        # Check if there is every expected columns for the wanted house
-        try:
-            csv.check_columns(header, list(row.keys()), path)
-            if (row["Hogwarts House"] != house):
-                raise ValueError
-        except ValueError:
+        # Get the right house dictionnary
+        house_scores = scores.get(row["Hogwarts House"])
+        if (house_scores is None):
             continue
 
-        # Add value of each feature, missing values are skipped: a course
-        # histogram doesn't need the other courses of the student
-        for column, value in row.items():
-            if (column in FEATURES):
-                converted: float | None = csv.to_float(value)
-                if (converted is not None and converted == converted):
-                    ret[column].append(converted)
+        # Missing values are skipped: a course historgram doesn't need
+        # the other courses of a student
+        for feature in FEATURES:
+            converted: float | None = csv.to_float(row[feature])
+            if (converted is not None and converted == converted):
+                house_scores[feature].append(converted)
 
-    return (ret)
+    return (scores)
 
 
 def get_homogeneity(
@@ -107,9 +113,9 @@ def histogram(path: str = "data/dataset_train.csv") -> None:
         print(f"\033[91mError\033[0m: {err}")
         return
 
-    scores: dict[str, dict[str, list[float]]] = {}
-    for house in HOUSES:
-        scores[house] = sort_in_house(datas[0], datas[1], path, house)
+    scores: dict[str, dict[str, list[float]]] = sort_in_house(
+        datas[0], datas[1], path
+    )
 
     ratios: dict[str, float] = get_homogeneity(scores)
     for feature, ratio in sorted(ratios.items(), key=lambda kv: kv[1]):

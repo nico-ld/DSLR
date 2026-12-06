@@ -9,7 +9,10 @@ import srcs.helper.ft_math as ft
 def describe_columns(
     columns: dict[str, list[float]]
 ) -> dict[str, dict[str, float]]:
-    """Compute count, mean, std, min, quartiles and max for each column"""
+    """Compute count, mean, std, min, quartiles and max for each column
+
+    columns: {feature, list of value}
+    """
     result: dict[str, dict[str, float]] = {}
 
     for name, values in columns.items():
@@ -27,14 +30,18 @@ def describe_columns(
 
 
 def describe(path: str) -> None:
+    """Print somes informations about numeric feature from a csv
+
+    path: the path to the csv
+    """
     try:
         datas: tuple[list[str], dict[str, list[float]]] = (
-            csv.load_features(path)
+            csv.load_features(path, True)
         )
 
         render.print_describe(describe_columns(datas[1]))
-    except (OSError, CsvError) as e:
-        print(f"\033[91mError\033[0m: {e}")
+    except (OSError, CsvError) as err:
+        print(f"\033[91mError\033[0m: {err}")
         return
 
 
