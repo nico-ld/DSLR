@@ -19,9 +19,11 @@ def pair_plot(
     size: int = len(names)
     fig, axes = plt.subplots(size, size, figsize=(2 * size, 2 * size))
 
+    print("\033[1mComputing:\033[0m \033[s", end="")
     for row, name_y in enumerate(names):
         for col, name_x in enumerate(names):
             ax = axes [row][col]
+            print(f"\033[u\033[0K{name_y} X {name_x}")
 
             if (row == col):
                 # Diagonal: histogram of the feature, one per house
@@ -50,6 +52,7 @@ def pair_plot(
                 ax.set_xlabel(name_x, fontsize=7, rotation=45, ha="right")
             if (col == 0):
                 ax.set_ylabel(name_y, fontsize=7, rotation=0, ha="right")
+    print("\033[u\033[0K\033[92mDone !\033[0m")
 
     handles = [
         plt.Line2D([], [], marker="o", linestyle="", color=c, label=h)
