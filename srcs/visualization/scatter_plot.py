@@ -1,3 +1,10 @@
+"""scatter_plot.py - What are the two features that are similar ?
+
+Data flow :
+    CSV file -> most_similar_feature -> best[feature1, feature2, correlation]
+             -> plot (rows, similar_features, [houses])
+"""
+
 import sys
 from csv import Error as CsvError
 from math import sqrt
@@ -5,7 +12,7 @@ from math import sqrt
 import matplotlib.pyplot as plt
 
 import srcs.helper.csv_reader as csv
-from srcs.helper.hogwarts_constants import FEATURES, HOUSES
+from srcs.helper.hogwarts_constants import HOUSES_COLORS
 
 
 def paired_values(
@@ -19,6 +26,13 @@ def paired_values(
 
 
 def correlation(xs: list[float], ys: list[float]) -> float:
+    """Compute correlation between two features
+
+    xs: list of values
+    ys: list of values
+
+    Returns: the correlation
+    """
     x_vals, y_vals = paired_values(xs, ys)
     n: int = len(x_vals)
     if (n < 2):
@@ -26,9 +40,7 @@ def correlation(xs: list[float], ys: list[float]) -> float:
 
     mean_x: float = sum(x_vals) / n
     mean_y: float = sum(y_vals) / n
-    cov: float = 0.0
-    var_x: float = 0.0
-    var_y: float = 0.0
+    cov, var_x, var_y = 0.0, 0.0, 0.0
 
     for x, y in zip(x_vals, y_vals):
         cov += (x - mean_x) * (y - mean_y)
@@ -42,115 +54,85 @@ def correlation(xs: list[float], ys: list[float]) -> float:
 def most_similar_features(
     datas: dict[str, list[float]]
 ) -> tuple[str, str, float]:
-    """Pair of features with the strongest correlation (sign ignored)"""
+    """Found the pair of features with the strongest correlation
+
+    datas: {feature name: values}
+
+    Returns: name of feature 1, name of feature 2, correlation
+    """
     names: list[str] = list(datas.keys())
     best: tuple[str, str, float] = (names[0], names[1], 0.0)
+    size: int = len(names)
+    total, current = size * size, 0
 
-    for i in range(len(names)):
-        for j in range(len(names)):
+    print("Reading data to found most similar features... \033[s0%", end="")
+    for i in range(size):
+        for j in range(size):
             corr: float = correlation(datas[names[i]], datas[names[j]])
             if (abs(corr) > abs(best[2])):
                 best = (names[i], names[j], corr)
+
+            # percentage displaying
+            current += 1
+            print(f"\033[u\033[0K{(current / total) * 100}%", end="", flush=True)
+    print()
+
     return (best)
 
 
-def scatter_plot(
+def plot(
     datas: dict[str, list[float]],
-    feature_x: str,
-    feature_y: str,
-    houses: list[str] | None = None,
+    similar_features: tuple[str, str, float],
+    houses: list[str],
 ) -> None:
     """Scatter plot of two features, optionally colored by house.
 
     datas: {feature: scores}, every list aligned by student (same index =
     same student), with float('nan') for missing values.
     """
+    feature_x, feature_y, corr = similar_features
+
+    # Get the sames amount of values
     x_vals, y_vals = paired_values(datas[feature_x], datas[feature_y])
-    corr: float = correlation(datas[feature_x], datas[feature_y])
 
     fig, ax = plt.subplots(figsize=(8, 6))
 
-    if (houses is None):
-        ax.scatter(x_vals, y_vals, s=10, alpha=0.6)
-    else:
-        colors: dict[str, str] = {
-            "Gryffindor": "red", "Hufflepuff": "gold",
-            "Ravenclaw": "blue", "Slytherin": "green"
-        }
+    # Houses must be filtered with the same rule as the values
+    kept: list[str] = [
+        h for x, y, h in zip(datas[feature_x], datas[feature_y], houses)
+        if x == x and y == y
+    ]
 
-        # Houses must be filtered with the same rule as the values
-        kept: list[str] = [
-            h for x, y, h in zip(datas[feature_x], datas[feature_y], houses)
-            if x == x and y == y
-        ]
-
-        for house, color in colors.items():
-            ax.scatter(
-                [x for x, h in zip(x_vals, kept) if h == house],
-                [y for y, h in zip(y_vals, kept) if h == house],
-                s=10, alpha=0.6, color=color, label=house
-            )
-        ax.legend()
+    # Compute each point on plot
+    for house, color in HOUSES_COLORS.items():
+        ax.scatter(
+            [x for x, h in zip(x_vals, kept) if h == house],
+            [y for y, h in zip(y_vals, kept) if h == house],
+            s=10, alpha=0.6, color=color, label=house
+        )
+    ax.legend()
 
     ax.set_xlabel(feature_x)
     ax.set_ylabel(feature_y)
     ax.set_title(f"{feature_x} vs {feature_y} (correlation = {corr:.4f})")
-    plt.tight_layout()
+    plt.tight_layout() # Avoid overlapping titles and labels
     plt.show()
 
 
-def features_selection() -> tuple[int, int]:
-    feat1: int | None = None
-    feat2: int | None = None
-    error_msg: str | None = None
-
-    print("\033[s", end="")
-    while (feat1 is None or feat2 is None):
-        # Clear terminal
-        print("\033[u", end="")
-        for i in range(30):
-            print("\033[0K\033[1B", end="", flush=True)
-
-        # Print first line
-        print(
-            "\033[uSelect the " +
-            str("first " if feat1 is None else "second ") +
-            f"feature [0 - {len(FEATURES) - 1}]"
-        )
-
-        # Print every features
-        for index in range(len(FEATURES)):
-            print(f"{index} - {FEATURES[index]}")
-
-        # In case of error
-        if (error_msg is not None):
-            print(error_msg)
-            error_msg = None
-
-        # User Choice
-        try:
-            feat = int(input(" >> "))
-            if (feat < 0 or feat > len(FEATURES) - 1):
-                raise IndexError
-            if (feat1 is None):
-                feat1 = feat
-            else:
-                feat2 = feat
-        except ValueError:
-            error_msg = "\033[91mError: Invalid value: only INT are accepted\033[0m"
-        except IndexError:
-            error_msg = "\033[91mError: Invalid value: out of range\033[0m"
-
-    return (feat1, feat2)
-
-def main(path: str = "data/dataset_train.csv"):
+def scatter_plot(path: str = "data/dataset_train.csv"):
+    """Entry point: load the csv, find most similar features, show plot"""
     try:
         datas: tuple[list[str], dict[str, list[float]]] = (
             csv.load_features(path)
         )
 
-        a, b = features_selection()
-        scatter_plot(datas[1], FEATURES[a], FEATURES[b], datas[0])
+        similar: tuple[str, str, float] = most_similar_features(datas[1])
+        print(
+            f"Most similar features are : {similar[0]} and {similar[1]} "
+            f"with a correlation of {similar[2]:.2f}"
+        )
+
+        plot(datas[1], similar, datas[0])
     except (OSError, CsvError) as err:
         print(f"\033[91mError\033[0m: {err}")
         return
@@ -158,6 +140,6 @@ def main(path: str = "data/dataset_train.csv"):
 
 if (__name__ == "__main__"):
     if (len(sys.argv) == 2):
-        main(sys.argv[1])
+        scatter_plot(sys.argv[1])
     else:
-        main()
+        scatter_plot()
