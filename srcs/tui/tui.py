@@ -3,4 +3,7 @@
 import srcs.tui.render.render as rdr
 
 if (__name__ == "__main__"):
-    rdr.render_tui()
+    hello: str = "Hello world"
+    rdr.write_line(hello)
+
+    print(hello[:5])
