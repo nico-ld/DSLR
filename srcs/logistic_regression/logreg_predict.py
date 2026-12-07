@@ -26,7 +26,7 @@ USAGE: str = (
     "[weights.json] [houses.csv]"
 )
 
-def main(argv: list[str]) -> int:
+def predict(argv: list[str]) -> int:
     """Parse the command line, predict the houses and write houses.csv."""
     if len(argv) == 2 and argv[1] in ("-h", "--help"):
         print(USAGE)
@@ -35,21 +35,28 @@ def main(argv: list[str]) -> int:
         print(USAGE, file=sys.stderr)
         return (2)
 
-    dataset_path = argv[1]
-    weights_path = argv[2] if len(argv) >= 3 else DEFAULT_WEIGHTS
-    output_path = argv[3] if len(argv) == 4 else DEFAULT_OUTPUT
+    dataset_path: str = argv[1]
+    weights_path: str = argv[2] if len(argv) >= 3 else DEFAULT_WEIGHTS
+    output_path: str = argv[3] if len(argv) == 4 else DEFAULT_OUTPUT
 
     try:
+        # Load the model
         model = load_weights(weights_path)
+
+        # Load and parse the input dataset
         header, rows = ft_csv.load_csv(dataset_path)
         ft_csv.check_columns(header, model["features"], dataset_path)
+
+        # Make predictions
         predictions = predict_houses(rows, model)
         write_predictions(rows, predictions, output_path)
+
     except ValueError as error:
         print(f"\033[91mError\033[0m: {error}", file=sys.stderr)
         return (1)
 
-    counts = Counter(predictions)
+    # Print result
+    counts: Counter[str] = Counter(predictions)
     summary = ", ".join(
         f"{house}: {counts[house]}"
         for house in model["houses"]
@@ -60,4 +67,4 @@ def main(argv: list[str]) -> int:
 
 
 if (__name__ == "__main__"):
-    sys.exit(main(sys.argv))
+    sys.exit(predict(sys.argv))
