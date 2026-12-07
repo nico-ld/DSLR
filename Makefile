@@ -42,6 +42,9 @@ train:
 predict:
 	@$(PYTHON) -m srcs.logistic_regression.logreg_predict $(ARGS)
 
+tui:
+	@$(PYTHON) -m srcs.tui.tui
+
 clean:
 	@printf "Cleaning workspace..\033[2m\n\t\033[s"
 	@find -type d -name "__pycache__" -prune -printf "\033[u\033[0KRemoving: " -print0 -exec rm -rf -- {} +
