@@ -79,13 +79,9 @@ def train(argv: list[str]) -> int:
     try:
         save_weights(
             weights_path,
-            OPTIMIZED_FEATURES,
-            HOUSES,
             means,
             stds,
             models,
-            DEFAULT_LEARNING_RATE,
-            DEFAULT_EPOCHS,
             len(rows),
         )
     except ValueError as error:

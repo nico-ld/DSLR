@@ -1,20 +1,31 @@
+"""model.py - Main functions to use or save a model
+
+save_weights -> save a training, a model
+load_weights -> load a model
+"""
+
 import json
 from pathlib import Path
 from typing import Any
 
 import srcs.helper.json_utils as ft
+from srcs.helper.hogwarts_constants import HOUSES, OPTIMIZED_FEATURES
+from srcs.logistic_regression.logreg_train_helper import (
+    DEFAULT_EPOCHS,
+    DEFAULT_LEARNING_RATE,
+)
 
 
 def save_weights(
     path: str,
-    features: tuple[str, ...],
-    houses: tuple[str, ...],
     means: list[float],
     stds: list[float],
     models: list[list[float]],
-    learning_rate: float,
-    epochs: int,
     samples: int,
+    features: tuple[str, ...] = OPTIMIZED_FEATURES,
+    houses: tuple[str, ...] = HOUSES,
+    learning_rate: float = DEFAULT_LEARNING_RATE,
+    epochs: int = DEFAULT_EPOCHS,
 ) -> None:
     """Write the trained weights and preprocessing data as JSON."""
     payload = {
