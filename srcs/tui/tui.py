@@ -3,7 +3,9 @@
 import srcs.tui.render.render as rdr
 
 if (__name__ == "__main__"):
-    hello: str = "Hello world"
-    rdr.write_line(hello)
-
-    print(hello[:5])
+    content: dict[str, str] = {
+        "This is a left content": "left",
+        "This content is centered": "center",
+        "This one vote Bardella": "right"
+    }
+    rdr.render_tui(content)
