@@ -1,13 +1,22 @@
+"""pair_plot.py - Used to choose which features we are going to use for 
+the logistic regression
+
+
+Data flow:
+    CSV file -> plot
+"""
+
 import sys
 from csv import Error as CsvError
 
+import matplotlib.lines as line
 import matplotlib.pyplot as plt
 
 import srcs.helper.csv_reader as csv
 from srcs.helper.hogwarts_constants import HOUSES_COLORS
 
 
-def pair_plot(
+def plot(
     datas: dict[str, list[float]], houses: list[str], bins: int = 15
 ) -> None:
     """Scatter plot matrix: every feature against every other, by house.
@@ -19,10 +28,10 @@ def pair_plot(
     size: int = len(names)
     fig, axes = plt.subplots(size, size, figsize=(2 * size, 2 * size))
 
-    print("\033[1mComputing:\033[0m \033[s", end="")
+    print("\033[1mComputing\033[0m \033[s", end="")
     for row, name_y in enumerate(names):
         for col, name_x in enumerate(names):
-            ax = axes [row][col]
+            ax = axes[row][col]
             print(f"\033[u\033[0K{name_y} X {name_x}")
 
             if (row == col):
@@ -55,21 +64,22 @@ def pair_plot(
     print("\033[u\033[0K\033[92mDone !\033[0m")
 
     handles = [
-        plt.Line2D([], [], marker="o", linestyle="", color=c, label=h)
+        line.Line2D([], [], marker="o", linestyle="", color=c, label=h)
         for h, c in HOUSES_COLORS.items()
     ]
     fig.legend(handles=handles, loc="upper right", fontsize=12)
-    plt.tight_layout()
+    plt.tight_layout() # Avoid overlapping titles and labels
     plt.show()
 
 
-def main(path: str = "data/dataset_train.csv"):
+def pair_plot(path: str = "data/dataset_train.csv"):
+    """Entry point: show the plot"""
     try:
         datas: tuple[list[str], dict[str, list[float]]] = (
             csv.load_features(path)
         )
         
-        pair_plot(datas[1], datas[0])
+        plot(datas[1], datas[0])
     except (OSError, CsvError) as err:
         print(f"\033[91mError\033[0m: {err}")
         return
@@ -77,6 +87,6 @@ def main(path: str = "data/dataset_train.csv"):
 
 if (__name__ == "__main__"):
     if (len(sys.argv) != 2):
-        main()
+        pair_plot()
     else:
-        main(sys.argv[1])
+        pair_plot(sys.argv[1])
