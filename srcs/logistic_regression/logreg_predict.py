@@ -55,14 +55,8 @@ def predict(argv: list[str]) -> int:
         print(f"\033[91mError\033[0m: {error}", file=sys.stderr)
         return (1)
 
-    # Print result
-    counts: Counter[str] = Counter(predictions)
-    summary = ", ".join(
-        f"{house}: {counts[house]}"
-        for house in model["houses"]
-    )
+    # Print Output path
     print(f"Predictions written to {output_path} ({len(predictions)} rows)")
-    print(f"Distribution: {summary}")
     return (0)
 
 

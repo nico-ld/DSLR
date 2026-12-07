@@ -7,10 +7,12 @@ The test set is normalized with the training statistics stored in that file.
 import csv
 from pathlib import Path
 
+from srcs.helper.hogwarts_constants import HOUSES
 from srcs.logistic_regression.logreg_helper import (
     build_matrix,
     linear_score,
 )
+from srcs.logistic_regression.visualizer import predict_visualizer
 
 INDEX_COLUMN: str = "Index"
 
@@ -37,15 +39,24 @@ def predict_houses(rows: list[dict[str, str]], model: dict) -> list[str]:
     models: list[list[float]] = [model["thetas"][house] for house in model["houses"]]
 
     predictions: list[str] = []
-    for features in matrix:
+    distribution: dict[str, int] = {house: 0 for house in HOUSES}
+
+    for counter, features in enumerate(matrix):
         # The sigmoid is monotonic: its argmax is the argmax of theta^T x.
         scores = [
             linear_score(theta, features)
             for theta in models
         ]
 
+        # Get the prediction
+        predicted: str = model["houses"][scores.index(max(scores))]
+
         # Append the predicted house to the list of predictions
-        predictions.append(model["houses"][scores.index(max(scores))])
+        predictions.append(predicted)
+
+        # Visualizer
+        distribution[predicted] += 1
+        predict_visualizer(distribution, counter + 1)
     return (predictions)
 
 
