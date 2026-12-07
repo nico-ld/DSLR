@@ -7,11 +7,12 @@ The test set is normalized with the training statistics stored in that file.
 import csv
 from pathlib import Path
 
-from srcs.logistic_regression.logreg_train_helper import (
-    INDEX_COLUMN,
+from srcs.logistic_regression.logreg_helper import (
     build_matrix,
     linear_score,
 )
+
+INDEX_COLUMN: str = "Index"
 
 DEFAULT_OUTPUT: str = "houses.csv"
 PREDICTION_HEADER: tuple[str, str] = ("Index", "Hogwarts House")

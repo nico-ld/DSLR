@@ -17,8 +17,8 @@ import sys
 from collections import Counter
 
 import srcs.helper.csv_reader as ft_csv
+from srcs.logistic_regression.logreg_helper import DEFAULT_WEIGHTS
 from srcs.logistic_regression.logreg_predict_helper import *
-from srcs.logistic_regression.logreg_train_helper import DEFAULT_WEIGHTS
 from srcs.model.model import load_weights
 
 USAGE: str = (

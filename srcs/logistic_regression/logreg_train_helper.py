@@ -5,11 +5,10 @@ from operator import mul
 
 import srcs.helper.csv_reader as csv
 import srcs.helper.ft_math as ft
+from srcs.logistic_regression.logreg_helper import linear_score
 
 LABEL_COLUMN: str = "Hogwarts House"
-INDEX_COLUMN: str = "Index"
 
-DEFAULT_WEIGHTS: str = "models/weights.json"
 DEFAULT_LEARNING_RATE: float = 0.1
 DEFAULT_EPOCHS: int = 1000
 
@@ -18,7 +17,6 @@ DEFAULT_EPOCHS: int = 1000
 EPSILON: float = 1e-12
 
 
-#yeah, awful signature, but it works ?
 def compute_normalization(
     rows: list[dict[str, str]], features: tuple[str, ...]
 ) -> tuple[list[float], list[float]]:
@@ -46,33 +44,8 @@ def compute_normalization(
         std: float = ft.std(values)
         stds.append(std if std > 0.0 else 1.0)
     return (means, stds)
-
 #Normalizing is more than needed here, otherwise the gradient descent will freak out
 #when we'll give it Ancients runes next to Herbology, considering the difference in ranges
-def build_matrix(
-    rows: list[dict[str, str]],
-    features: tuple[str, ...],
-    means: list[float],
-    stds: list[float],
-) -> list[list[float]]:
-    """Build the normalized feature matrix.
-
-    A missing value is replaced by the feature mean (becomes 0 after
-    standardization).
-    """
-    if (len(features) != len(means) or len(features) != len(stds)):
-        raise ValueError("features, means and stds must have the same length")
-
-    matrix: list[list[float]] = []
-    for row in rows:
-        values: list[float] = []
-        for index, feature in enumerate(features):
-            value = csv.to_float(row.get(feature, ""))
-            if (value is None):
-                value = means[index]
-            values.append((value - means[index]) / stds[index])
-        matrix.append(values)
-    return (matrix)
 
 
 def extract_labels(
@@ -80,6 +53,7 @@ def extract_labels(
 ) -> list[int]:
     """Turn house column into one integer per student."""
     labels: list[int] = []
+
     for line_number, row in enumerate(rows, start=2):
         house = (row.get(LABEL_COLUMN) or "").strip()
         if (house not in houses):
@@ -89,11 +63,6 @@ def extract_labels(
         labels.append(houses.index(house))
     return (labels)
 
-
-#linear regression calculus
-def linear_score(theta: list[float], features: list[float]) -> float:
-    """Compute theta^T x, where theta[0] is the intercept."""
-    return (theta[0] + sum(map(mul, theta[1:], features)))
 
 #calculate the probabilistic error on a set of exemples
 #it's called on each epoch to check that the cost function diminish and we're not overfiting

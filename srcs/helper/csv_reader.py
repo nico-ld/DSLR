@@ -53,6 +53,7 @@ def to_float(raw: str | None) -> float | None:
     except ValueError:
         return (None)
     return (value if math.isfinite(value) else None)
+#yeah, awful signature, but it works ?
 
 
 def load_features(

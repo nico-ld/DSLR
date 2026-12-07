@@ -12,6 +12,7 @@ import sys
 
 import srcs.helper.csv_reader as csv
 from srcs.helper.hogwarts_constants import HOUSES, OPTIMIZED_FEATURES
+from srcs.logistic_regression.logreg_helper import DEFAULT_WEIGHTS, build_matrix
 from srcs.logistic_regression.logreg_train_helper import *
 from srcs.model.model import save_weights
 
@@ -34,7 +35,7 @@ def print_losses(
         print(f"  {house:<12} loss={logistic_loss(theta, matrix, targets):.4f}")
 
 
-def main(argv: list[str]) -> int:
+def train(argv: list[str]) -> int:
     """Parse the command line, train the models and save the weights."""
     if len(argv) == 2 and argv[1] in ("-h", "--help"):
         print(USAGE)
@@ -43,10 +44,11 @@ def main(argv: list[str]) -> int:
         print(USAGE, file=sys.stderr)
         return (2)
 
-    dataset_path = argv[1]
-    weights_path = argv[2] if len(argv) == 3 else DEFAULT_WEIGHTS
+    dataset_path: str = argv[1]
+    weights_path: str = argv[2] if len(argv) == 3 else DEFAULT_WEIGHTS
 
     try:
+        # Load and parse the dataset
         header, rows = csv.load_csv(dataset_path)
         csv.check_columns(
             header, [LABEL_COLUMN, *OPTIMIZED_FEATURES], dataset_path
@@ -96,4 +98,4 @@ def main(argv: list[str]) -> int:
 
 
 if (__name__ == "__main__"):
-    sys.exit(main(sys.argv))
+    sys.exit(train(sys.argv))
