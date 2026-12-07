@@ -5,6 +5,7 @@ from operator import mul
 
 import srcs.helper.csv_reader as csv
 import srcs.helper.ft_math as ft
+from srcs.helper.hogwarts_constants import HOUSES
 from srcs.logistic_regression.logreg_helper import linear_score
 
 LABEL_COLUMN: str = "Hogwarts House"
@@ -28,6 +29,7 @@ def compute_normalization(
     means: list[float] = []
     stds: list[float] = []
 
+    print("Normalization\033[s...", end="", flush=True)
     for feature in features:
         values: list[float] = []
         for row in rows:
@@ -43,6 +45,8 @@ def compute_normalization(
 
         std: float = ft.std(values)
         stds.append(std if std > 0.0 else 1.0)
+
+    print("\033[u   \033[92m Done !\033[0m")
     return (means, stds)
 #Normalizing is more than needed here, otherwise the gradient descent will freak out
 #when we'll give it Ancients runes next to Herbology, considering the difference in ranges
@@ -84,6 +88,21 @@ def logistic_loss(
         )
     return (total / len(matrix))
 
+
+def print_losses(
+    matrix: list[list[float]],
+    labels: list[int],
+    models: list[list[float]],
+) -> None:
+    """Print the final binary loss of each house model."""
+    for house_index, (house, theta) in enumerate(zip(HOUSES, models)):
+        targets = [
+            1.0 if label == house_index else 0.0
+            for label in labels
+        ]
+        print(f"  {house:<12} loss={logistic_loss(theta, matrix, targets):.4f}")
+
+
 #apply the gradient descent on batches to adjust a binary model
 #that's what we call a batch gradient descent
 #this is the learning function, giving the theta, answer the question "does this weird kid belong to this house ?"
@@ -108,7 +127,8 @@ def train_binary_classifier(
     # Transposing once makes the gradient computation faster.
     columns = list(zip(*matrix))
 
-    for _ in range(epochs):
+    print(f"\033[s(0/{epochs})", end="")
+    for epoch in range(epochs):
         errors = [
             ft.sigmoid(linear_score(theta, features)) - target
             for features, target in zip(matrix, targets)
@@ -118,29 +138,10 @@ def train_binary_classifier(
 
         for index, value in enumerate(gradient):
             theta[index] -= learning_rate * value / samples
+
+        print(f"\033[u\033[0K({epoch}/{epochs})", end="", flush=True)
     return (theta)
 
-#create an independant binary model for each house
-#it gives a score between 0 and 1 to each house, and create an array
-#so that predict_labels can then see which house have the biggest score
-def train_one_vs_all(
-    matrix: list[list[float]],
-    labels: list[int],
-    houses: tuple[str, ...],
-    learning_rate: float = DEFAULT_LEARNING_RATE,
-    epochs: int = DEFAULT_EPOCHS,
-) -> list[list[float]]:
-    """Train one binary model per house (one-vs-rest)."""
-    models: list[list[float]] = []
-    for house_index in range(len(houses)):
-        targets = [
-            1.0 if label == house_index else 0.0
-            for label in labels
-        ]
-        models.append(
-            train_binary_classifier(matrix, targets, learning_rate, epochs)
-        )
-    return (models)
 
 #check which house have the biggest theta vector, aka the house the weird kid should belong to
 def predict_labels(

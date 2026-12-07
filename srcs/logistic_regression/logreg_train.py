@@ -21,18 +21,36 @@ USAGE: str = (
 )
 
 
-def print_losses(
+#create an independant binary model for each house
+#it gives a score between 0 and 1 to each house, and create an array
+#so that predict_labels can then see which house have the biggest score
+def train_one_vs_all(
     matrix: list[list[float]],
     labels: list[int],
-    models: list[list[float]],
-) -> None:
-    """Print the final binary loss of each house model."""
-    for house_index, (house, theta) in enumerate(zip(HOUSES, models)):
+    houses: tuple[str, ...],
+    learning_rate: float = DEFAULT_LEARNING_RATE,
+    epochs: int = DEFAULT_EPOCHS,
+) -> list[list[float]]:
+    """Train one binary model per house (one-vs-rest)."""
+    models: list[list[float]] = []
+
+    for house_index in range(len(houses)):
         targets = [
             1.0 if label == house_index else 0.0
             for label in labels
         ]
-        print(f"  {house:<12} loss={logistic_loss(theta, matrix, targets):.4f}")
+
+        print(
+            f"\r\033[0K Training for {houses[house_index]}... ",
+            end="", flush=True
+        )
+
+        models.append(
+            train_binary_classifier(matrix, targets, learning_rate, epochs)
+        )
+
+    print("\r\033[0K", end="")
+    return (models)
 
 
 def train(argv: list[str]) -> int:
@@ -57,6 +75,8 @@ def train(argv: list[str]) -> int:
         means, stds = compute_normalization(rows, OPTIMIZED_FEATURES)
         matrix = build_matrix(rows, OPTIMIZED_FEATURES, means, stds)
         labels = extract_labels(rows, HOUSES)
+        print()
+
     except ValueError as error:
         print(f"Error: {error}", file=sys.stderr)
         return (1)
@@ -65,13 +85,15 @@ def train(argv: list[str]) -> int:
     print(
         f"Training {len(HOUSES)} one-vs-all models with batch gradient "
         f"descent ({DEFAULT_EPOCHS} epochs, learning rate "
-        f"{DEFAULT_LEARNING_RATE})..."
+        f"{DEFAULT_LEARNING_RATE})...\n"
     )
 
     models = train_one_vs_all(
         matrix, labels, HOUSES, DEFAULT_LEARNING_RATE, DEFAULT_EPOCHS
     )
+
     print_losses(matrix, labels, models)
+    print()
 
     predictions = predict_labels(matrix, models)
     train_accuracy = accuracy(predictions, labels)

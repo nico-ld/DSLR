@@ -19,15 +19,19 @@ def build_matrix(
     if (len(features) != len(means) or len(features) != len(stds)):
         raise ValueError("features, means and stds must have the same length")
 
+    print("Building matrix\033[s...", end="")
+
     matrix: list[list[float]] = []
     for row in rows:
         values: list[float] = []
         for index, feature in enumerate(features):
-            value = csv.to_float(row.get(feature, ""))
+            value: float | None = csv.to_float(row.get(feature, ""))
             if (value is None):
                 value = means[index]
             values.append((value - means[index]) / stds[index])
+
         matrix.append(values)
+    print("\033[u\033[92m  Done !\033[0m")
     return (matrix)
 
 
