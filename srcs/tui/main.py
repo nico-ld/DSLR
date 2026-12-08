@@ -1,6 +1,6 @@
 """main.py - Main file of Outstanding part (the Tui)"""
 
-from srcs.tui.model.model import Model, FUNCTIONS
+from srcs.tui.model.model import FUNCTIONS, Model
 from srcs.tui.render.keys import read_key, wait_key
 from srcs.tui.render.tui import Tui
 
@@ -13,26 +13,27 @@ def fill_tui(model: Model) -> Tui:
     tui.add_line(f"Training Epochs  : {model.epochs}")
     tui.add_line(f"Learning rate    : {model.learning_rate}")
     tui.add_line(f"Algorithm used   : {model.gradient}")
-
     tui.add_separator()
 
+    # Write Data functions
     tui.add_line("-- Data Visualization --", justify="center", style="\033[1m\033[2m")
-    for i in range(0, 3):
+    for i in range(3):
         tui.add_line(FUNCTIONS[i], type="menu", justify="center")
     tui.add_line()
 
+    # Write AI functions
     tui.add_line("-- AI --", justify="center", style="\033[1m\033[2m")
     for i in range(3, 5):
         tui.add_line(FUNCTIONS[i], type="menu", justify="center")
     tui.add_line()
-
     tui.add_line("Exit", type="menu", justify="center")
-
     return (tui)
 
 
 def loop(tui: Tui, model: Model) -> None:
     while (True):
+
+        # While no action have been done
         func_idx: int | None = None
         while (func_idx is None):
             tui.render()

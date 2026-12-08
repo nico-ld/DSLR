@@ -67,14 +67,14 @@ def most_similar_features(
 
     print("Reading data to found most similar features... \033[s0%", end="")
     for i in range(size):
-        for j in range(size):
+        for j in range(i + 1, size):
             corr: float = correlation(datas[names[i]], datas[names[j]])
             if (abs(corr) > abs(best[2])):
                 best = (names[i], names[j], corr)
 
             # percentage displaying
             current += 1
-            print(f"\033[u\033[0K{(current / total) * 100}%", end="", flush=True)
+            print(f"\033[u\033[0K{(current / total) * 100:.2f}%", end="", flush=True)
     print()
 
     return (best)
