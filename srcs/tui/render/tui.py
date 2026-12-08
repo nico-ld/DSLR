@@ -25,7 +25,7 @@ class Tui:
         justify: str = "left",
         style: str = "",
         border: tuple[str, str] = ("│", "│")
-    ) -> str | None:
+    ) -> None:
         """Add new static line to the tui
 
         text    : Text to display on the line
@@ -55,6 +55,9 @@ class Tui:
             type, 
             f"{self.padding}{border[0]}{style}{padded}\033[0m{border[1]}"
         ))
+
+    def add_separator(self, sep: str = "─"):
+        self.add_line(sep * self.max_w, border=("├", "┤"))
 
     def clear_screen(self) -> None:
         print("\033[1;1H", end="")
