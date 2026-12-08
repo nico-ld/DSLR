@@ -3,7 +3,7 @@
 from typing import Any, Callable
 
 from srcs.tui.model.model import Model
-from srcs.tui.render.keys import read_key
+from srcs.tui.render.keys import read_key, wait_key
 from srcs.tui.render.tui import Tui
 from srcs.visualization.histogram import histogram
 from srcs.visualization.pair_plot import pair_plot
@@ -41,8 +41,9 @@ def loop(tui: Tui, model: Model, actions: list[Callable[[Any], Any]]) -> None:
         if (action >= len(actions)):
             return
         else:
+            print("\033[H\033[K\033[J")
             actions[action](model.dataset_train)
-            return
+            wait_key()
 
 
 def main() -> None:

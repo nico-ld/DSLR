@@ -25,3 +25,12 @@ def read_key() -> str:
     if data in (b"\x1b", b"\x1b["):
         return "ESCAPE"
     return ("OTHER")
+
+
+def wait_key() -> None:
+    print(
+        "\n\033[?25h\033[2mPress any key to go back to the menu...\033[0m",
+        end="",
+        flush=True
+    )
+    read_key()

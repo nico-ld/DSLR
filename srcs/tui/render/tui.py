@@ -86,7 +86,9 @@ class Tui:
             print("\033[0K\033[1B", end="")
         print("\033[1;1H", end="", flush=True)
 
-    def __format(self, line: Line, w: int, pad: str, active: bool) -> str:
+    def __format(
+        self, line: Line, w: int, pad: str, active: bool
+    ) -> tuple[str, int]:
         text = line.text[:w]
         match line.justify:
             case "left":    text = text.ljust(w)
@@ -94,20 +96,21 @@ class Tui:
             case "right":   text = text.rjust(w)
 
         style = line.style + (HIGHLIGHT if active else "")
-        return (f"{pad}{line.border[0]}{style}{text}{RESET}{line.border[1]}")
+        ret: str = f"{pad}{line.border[0]}{style}{text}{RESET}{line.border[1]}"
+        return (ret, len(style))
 
     def render(self) -> None:
         term_w: int = shutil.get_terminal_size().columns
         w: int = min(term_w, WIDTH)
-        pad: str = " " * ((term_w - w) // 2)
+        pad: str = str(" " * ((term_w - w) // 2)) + RESET
         active: int | None = self.current_option(in_lines=True)
 
-        out = [f"{pad}┌{'─' * w}┐"]
-        out += [
-            self.__format(l, w, pad, i == active)
-            for i, l in enumerate(self.__lines)
-        ]
-        out.append(f"{pad}└{'─' * w}┘")
+        print("\033[?25l", end="")
+        out = [f"{pad}┌{'─' * w}┐"[:max(w, term_w)]]
+        for idx, line in enumerate(self.__lines):
+            formated, excess = self.__format(line, w, pad, idx == active)
+            out.append(formated[:max(w, term_w) + excess])
+        out.append(f"{pad}└{'─' * w}┘"[:max(w, term_w)])
         out.append(f"{pad}\033[2m ↑/↓ move - Enter to select \033[0m")
 
         print("\033[H" + "\033[K\n".join(out) + "\033[J", end="", flush=True)
