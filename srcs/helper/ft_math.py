@@ -3,6 +3,16 @@ from math import exp, isfinite, sqrt
 
 T = tp.TypeVar("T")
 
+
+def count(lst: list[float]) -> int:
+    total: int = 0
+
+    for num in lst:
+        if (isfinite(num)):
+            total += 1
+    return (total)
+
+
 def mean(lst: list[float]) -> float:
     total: float = 0
     size: int = 0

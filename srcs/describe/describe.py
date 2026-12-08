@@ -17,7 +17,7 @@ def describe_columns(
 
     for name, values in columns.items():
         result[name] = {
-            "Count": float(len(values)),
+            "Count": ft.count(values),
             "Mean": ft.mean(values),
             "Std": ft.std(values),
             "Min": ft.min(values),
