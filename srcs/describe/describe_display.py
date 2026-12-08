@@ -10,7 +10,13 @@ import shutil
 
 import srcs.helper.ft_math as ft
 
-STATS: list[str] = ["Count", "Mean", "Std", "Min", "25%", "50%", "75%", "Max"]
+STATS: list[str] = [
+    "Count", "Missing", 
+    "Mean", "Std", 
+    "Min", "25%", 
+    "50%", "75%", 
+    "Max", "Range"
+]
 
 # Display settings
 PRECISION: int = 5  # Decimals shown

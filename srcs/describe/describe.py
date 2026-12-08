@@ -16,15 +16,21 @@ def describe_columns(
     result: dict[str, dict[str, float]] = {}
 
     for name, values in columns.items():
+        values_amount: int = ft.count(values)
+        min: float = ft.min(values)
+        max: float = ft.max(values)
+
         result[name] = {
-            "Count": ft.count(values),
+            "Count": values_amount,
+            "Missing": len(values) - values_amount,
             "Mean": ft.mean(values),
             "Std": ft.std(values),
-            "Min": ft.min(values),
+            "Min": min,
             "25%": ft.percentile(values, 25),
             "50%": ft.percentile(values, 50),
             "75%": ft.percentile(values, 75),
-            "Max": ft.max(values)
+            "Max": max,
+            "Range": max - min
         }
     return (result)
 
@@ -49,4 +55,4 @@ if (__name__ == "__main__"):
     if (len(sys.argv) == 2):
         describe(sys.argv[1])
     else:
-        print("\033[91mError\033[0m: Usage: make describe <dataset>")
+        print("\033[91mError\033[0m: Usage: make describe ARGS=<dataset>")
