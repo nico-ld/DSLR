@@ -36,25 +36,25 @@ def first_num(it: tp.Iterator) -> T | None:
 
 def max(lst: tp.Iterable[T]) -> T:
     it: tp.Iterator = iter(lst)
-    max: T | None = first_num(next(it))
-    if (not max):
+    best: T | None = first_num(it)
+    if (best is None):
         raise ValueError("Invalid list: no valid number")
 
     for ele in it:
-        if (isfinite(ele)):
-            max = ele if ele > max else max
-    return (max)
+        if (isfinite(ele) and ele > best):
+            best = ele
+    return (best)
 
 def min(lst: tp.Iterable[T]) -> T:
     it: tp.Iterator = iter(lst)
-    min: T | None = first_num(next(it))
-    if (not min):
+    best: T | None = first_num(it)
+    if (best is None):
         raise ValueError("Invalid list: no valid number")
 
     for ele in it:
-        if (isfinite(ele)):
-            min = ele if ele < min else min
-    return (min)
+        if (isfinite(ele) and ele < best):
+            best = ele
+    return (best)
 
 
 """
