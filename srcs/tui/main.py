@@ -43,7 +43,7 @@ def loop(tui: Tui, model: Model) -> None:
                 case "UP":      tui.move(-1)
                 case "DOWN":    tui.move(1)
                 case "ENTER":   func_idx = tui.current_option()
-                case "EOF" | "ESCAPE": return
+                case "QUIT":    return
 
         # if func_idx is out of range from FUNCTIONS -> Exit
         if (func_idx >= len(FUNCTIONS)):
