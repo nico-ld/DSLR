@@ -1,15 +1,39 @@
+from dataclasses import dataclass
+
+from srcs.logistic_regression.logreg_helper import DEFAULT_WEIGHTS
+from srcs.logistic_regression.logreg_predict import predict
+from srcs.logistic_regression.logreg_predict_helper import DEFAULT_OUTPUT
+from srcs.logistic_regression.logreg_train import train
+from srcs.visualization.histogram import histogram
+from srcs.visualization.pair_plot import pair_plot
+from srcs.visualization.scatter_plot import scatter_plot
+
+FUNCTIONS: list[str] = [
+    "Histogram",
+    "Pair plot",
+    "Scatter plot",
+    "Train model",
+    "Predict house"
+]
+
+
+@dataclass
 class Model:
-    def __init__(
-        self, dataset_train: str = "data/dataset_train.csv",
-        dataset_test: str = "data/dataset_test.csv",
-        epochs: int = 1000,
-        learning_rate: float = 0.20,
-        gradient = "Gradient descent"
-    ) -> None:
-        self.dataset_train: str = dataset_train
-        self.dataset_test: str = dataset_test
+    dataset_train: str = "data/dataset_train.csv"
+    dataset_test: str = "data/dataset_test.csv"
 
-        self.epochs: int = epochs
-        self.learning_rate: float = learning_rate
+    weights: str = DEFAULT_WEIGHTS
+    output: str = DEFAULT_OUTPUT
 
-        self.gradient = gradient
+    epochs: int = 1000
+    learning_rate: float = 0.20
+    gradient = "Gradient descent"
+
+    def call(self, function: int) -> None:
+        match function:
+            case 0: histogram(self.dataset_train)
+            case 1: pair_plot(self.dataset_train)
+            case 2: scatter_plot(self.dataset_train)
+            case 3: train(self.dataset_train, self.weights)
+            case 4:
+                predict(self.dataset_test, self.weights, self.output)

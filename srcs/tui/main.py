@@ -1,61 +1,61 @@
 """main.py - Main file of Outstanding part (the Tui)"""
 
-from typing import Any, Callable
-
-from srcs.tui.model.model import Model
+from srcs.tui.model.model import Model, FUNCTIONS
 from srcs.tui.render.keys import read_key, wait_key
 from srcs.tui.render.tui import Tui
-from srcs.visualization.histogram import histogram
-from srcs.visualization.pair_plot import pair_plot
-from srcs.visualization.scatter_plot import scatter_plot
 
 
 def fill_tui(model: Model) -> Tui:
     tui: Tui = Tui()
 
+    tui.add_line("Model Settings", style="\033[1m")
     tui.add_line(f"Training Dataset : {model.dataset_test}")
     tui.add_line(f"Training Epochs  : {model.epochs}")
     tui.add_line(f"Learning rate    : {model.learning_rate}")
     tui.add_line(f"Algorithm used   : {model.gradient}")
+
     tui.add_separator()
-    tui.add_line("Histogram", type="menu", justify="center")
-    tui.add_line("Scatter plot (most similar features)", type="menu", justify="center")
-    tui.add_line("pair plot", type="menu", justify="center")
+
+    tui.add_line("-- Data Visualization --", justify="center", style="\033[1m\033[2m")
+    for i in range(0, 3):
+        tui.add_line(FUNCTIONS[i], type="menu", justify="center")
+    tui.add_line()
+
+    tui.add_line("-- AI --", justify="center", style="\033[1m\033[2m")
+    for i in range(3, 5):
+        tui.add_line(FUNCTIONS[i], type="menu", justify="center")
+    tui.add_line()
+
     tui.add_line("Exit", type="menu", justify="center")
 
     return (tui)
 
 
-def loop(tui: Tui, model: Model, actions: list[Callable[[Any], Any]]) -> None:
+def loop(tui: Tui, model: Model) -> None:
     while (True):
-        action: int | None = None
-        while (action is None):
+        func_idx: int | None = None
+        while (func_idx is None):
             tui.render()
             match read_key():
                 case "UP":      tui.move(-1)
                 case "DOWN":    tui.move(1)
-                case "ENTER":   action = tui.current_option()
+                case "ENTER":   func_idx = tui.current_option()
                 case "EOF" | "ESCAPE": return
 
-        # If not in actions list -> Exit
-        if (action >= len(actions)):
+        # if func_idx is out of range from FUNCTIONS -> Exit
+        if (func_idx >= len(FUNCTIONS)):
             return
         else:
-            print("\033[H\033[K\033[J")
-            actions[action](model.dataset_train)
+            print("\033[H\033[K\033[J", end="")
+            model.call(func_idx)
             wait_key()
 
 
 def main() -> None:
     model: Model = Model()
-    actions: list[Callable[[Any], Any]] = [
-        histogram,
-        scatter_plot,
-        pair_plot
-    ]
 
     try:
-        loop(fill_tui(model), model, actions)
+        loop(fill_tui(model), model)
     except KeyboardInterrupt:
         pass
     finally:

@@ -74,7 +74,7 @@ class Tui:
 
         # To get index of the action in main loop
         if (ret is not None and not in_lines):
-            ret = (ret - 1) % len(self.__menu_indexes)
+            ret = self.__selected
 
         return (ret)
 
