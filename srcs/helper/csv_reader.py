@@ -62,7 +62,7 @@ def load_features(
     """Return value of a csv row by row aligned by student
 
     path: path to csv
-    add_index: boolean to 
+    add_index: boolean to add Index column (used for describe)
     """
     datas: tuple[list[str], list[dict[str, str]]] = load_csv(path)
 
@@ -77,13 +77,14 @@ def load_features(
 
     # Add a row only if House is valid
     for row in datas[1]:
-        try:
-            check_columns(datas[0], list(row.keys()), path)
-            if (row["Hogwarts House"] not in HOUSES):
-                raise ValueError
-            houses.append(row["Hogwarts House"])
-        except ValueError:
-            continue
+        if (not add_index):
+            try:
+                check_columns(datas[0], list(row.keys()), path)
+                if (row["Hogwarts House"] not in HOUSES):
+                    raise ValueError
+                houses.append(row["Hogwarts House"])
+            except ValueError:
+                continue
 
         for column, value in  row.items():
             if (column not in columns):

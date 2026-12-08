@@ -22,20 +22,23 @@ def mean(lst: list[float]) -> float:
             total += num
             size += 1
     if (size == 0):
-        raise ValueError
+        return (float('NaN'))
     return (total / size)
 
 
 # Helper for min/max function -> avoid to start with NaN
-def first_num(it: tp.Iterator) -> T:
+def first_num(it: tp.Iterator) -> T | None:
     for ele in it:
         if (isfinite(ele)):
             return (ele)
+    return (None)
 
 
 def max(lst: tp.Iterable[T]) -> T:
     it: tp.Iterator = iter(lst)
-    max: T = first_num(next(it))
+    max: T | None = first_num(next(it))
+    if (not max):
+        raise ValueError("Invalid list: no valid number")
 
     for ele in it:
         if (isfinite(ele)):
@@ -44,7 +47,9 @@ def max(lst: tp.Iterable[T]) -> T:
 
 def min(lst: tp.Iterable[T]) -> T:
     it: tp.Iterator = iter(lst)
-    min: T = first_num(next(it))
+    min: T | None = first_num(next(it))
+    if (not min):
+        raise ValueError("Invalid list: no valid number")
 
     for ele in it:
         if (isfinite(ele)):
