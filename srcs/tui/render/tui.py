@@ -1,23 +1,36 @@
 """tui.py - Core of TUI -> Class definition"""
 
 import shutil
+from dataclasses import dataclass
 
 WIDTH: int = 50
+RESET: str = "\033[0m"
+HIGHLIGHT: str = "\033[7m"
 
+@dataclass
+class Line:
+    text: str = " "
+    type: str = "info"      # "info" | "menu"
+    justify: str = "left"   # "left" | "center" "right"
+    style: str = ""         # ANSI applied to the inner text only
+    border: tuple[str, str] = ("│", "│")
 
 class Tui:
     def __init__(self) -> None:
-        # Line width and padding
-        self.term_w: int = shutil.get_terminal_size().columns
-        self.max_w: int = min(self.term_w, WIDTH)
-        self.padding: str = " " * int((self.term_w / 2) - (self.max_w / 2))
+        # TUI content
+        self.__lines: list[Line] = []
 
-        # TUI content, format (type, line)
-        self.content: list[tuple[str, str]] = []
-        self.__default: tuple[str, str]= (
-            f"{self.padding}┌" + str("─" * self.max_w) + "\033[0m┐",
-            f"{self.padding}└" + str("─" * self.max_w) + "\033[0m┘"
-        )
+        # Menu options
+        self.__menu_indexes: list[int] = []
+        self.__selected: int = 0
+
+        # Clear Screen
+        print("\033[2J", end="")
+
+    # ---- Building ----
+    def clear(self):
+        self.__lines.clear()
+        self.__menu_indexes.clear()
 
     def add_line(
         self, text: str = " ",
@@ -25,55 +38,64 @@ class Tui:
         justify: str = "left",
         style: str = "",
         border: tuple[str, str] = ("│", "│")
-    ) -> None:
-        """Add new static line to the tui
-
-        text    : Text to display on the line
-        justify : {"left" | "center" | "right"} -> text alignment
-        style   : Optionnaly add an ANSI code
-        border  : (left border, right border)
-        """
-
-        # Parse line type and alignment
-        if (type not in ("info", "menu", "top", "bot")):
-            raise ValueError(f"Invalid type line '{type}'")
-        elif (justify not in ("left", "center", "right")):
+    ) -> int:
+        """Take in memory the new line"""
+        if (justify not in ("left", "center", "right")):
             raise ValueError(f"Invalid text justify '{justify}'")
-
-        # Pad line
-        padded: str = text[:self.max_w]
-        match justify:
-            case "left":
-                padded = padded.ljust(self.max_w)
-            case "center":
-                padded = padded.center(self.max_w)
-            case "right":
-                padded = padded.rjust(self.max_w)
-
-        # Create and add the line
-        self.content.append((
-            type, 
-            f"{self.padding}{border[0]}{style}{padded}\033[0m{border[1]}"
-        ))
+        if (type not in ("info", "menu")):
+            raise ValueError(f"Invalid type line '{type}'")
+        self.__lines.append(Line(text, type, justify, style, border))
+        if (type == "menu"):
+            self.__menu_indexes = self.__get_menu_indexes()
+        return (len(self.__lines) - 1)
 
     def add_separator(self, sep: str = "─"):
-        self.add_line(sep * self.max_w, border=("├", "┤"))
+        self.add_line(
+            sep * min(shutil.get_terminal_size().columns, WIDTH),
+            border=("├", "┤")
+        )
 
+    # ---- Navigation ----
+    def __get_menu_indexes(self) -> list[int]:
+        return [i for i, l in enumerate(self.__lines) if l.type == "menu"]
+
+    def move(self, step: int) -> None:
+        n = len(self.__menu_indexes)
+        if (n):
+            self.selected = self.selected + step % n
+
+    def current(self) -> int | None:
+        """Index (in self.__lines) of the highlighted line."""
+        if (self.__menu_indexes):
+            return (self.__menu_indexes[self.__selected])
+        return (None)
+
+    # ---- Rendering ----
     def clear_screen(self) -> None:
         print("\033[1;1H", end="")
         for _ in range(shutil.get_terminal_size().lines):
             print("\033[0K\033[1B", end="")
         print("\033[1;1H", end="", flush=True)
 
-    def show(self) -> None:
-        self.clear_screen()
+    def __format(self, line: Line, w: int, pad: str, active: bool) -> str:
+        text = line.text[:w]
+        match line.justify:
+            case "left":    text = text.ljust(w)
+            case "center":  text = text.center(w)
+            case "right":   text = text.rjust(w)
 
-        # Print Header
-        print(self.__default[0])
+        style = line.style + (HIGHLIGHT if active else "")
+        return (f"{pad}{line.border[0]}{style}{text}{RESET}{line.border[1]}")
 
-        # Print Content
-        for _, line in self.content:
-            print(line[:max(self.max_w, self.term_w)])
+    def render(self) -> None:
+        term_w: int = shutil.get_terminal_size().columns
+        w: int = min(term_w, WIDTH)
+        pad: str = " " * ((term_w - w) // 2)
+        active: int | None = self.current()
 
-        # Print Footer
-        print(self.__default[1])
+        out = [f"{pad}┌{'─' * w}┐"]
+        out += [self.__format(l, w, pad, i == active)
+            for i, l in enumerate(self.__lines)]
+        out.append(f"{pad}└{'─' * w}┘")
+
+        print("\033[H" + "\033[K\n".join(out) + "\033[J", end="", flush=True)
