@@ -53,17 +53,8 @@ def train_one_vs_all(
     return (models)
 
 
-def train(argv: list[str]) -> int:
+def train(dataset_path: str, weights_path: str = DEFAULT_WEIGHTS) -> int:
     """Parse the command line, train the models and save the weights."""
-    if len(argv) == 2 and argv[1] in ("-h", "--help"):
-        print(USAGE)
-        return (0)
-    if len(argv) not in (2, 3):
-        print(USAGE, file=sys.stderr)
-        return (2)
-
-    dataset_path: str = argv[1]
-    weights_path: str = argv[2] if len(argv) == 3 else DEFAULT_WEIGHTS
 
     try:
         # Load and parse the dataset
@@ -116,4 +107,14 @@ def train(argv: list[str]) -> int:
 
 
 if (__name__ == "__main__"):
-    sys.exit(train(sys.argv))
+    if len(sys.argv) == 2 and sys.argv[1] in ("-h", "--help"):
+        print(USAGE)
+        sys.exit(0)
+    if len(sys.argv) not in (2, 3):
+        print(USAGE, file=sys.stderr)
+        sys.exit(2)
+
+    train(
+        sys.argv[1],
+        sys.argv[2] if len(sys.argv) == 3 else DEFAULT_WEIGHTS
+    )

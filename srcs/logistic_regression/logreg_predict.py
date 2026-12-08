@@ -14,7 +14,6 @@ houses.csv, formatted as follow:
 """
 
 import sys
-from collections import Counter
 
 import srcs.helper.csv_reader as ft_csv
 from srcs.logistic_regression.logreg_helper import DEFAULT_WEIGHTS
@@ -26,18 +25,12 @@ USAGE: str = (
     "[weights.json] [houses.csv]"
 )
 
-def predict(argv: list[str]) -> int:
+def predict(
+    dataset_path: str,
+    weights_path: str = DEFAULT_WEIGHTS,
+    output_path: str = DEFAULT_OUTPUT
+) -> int:
     """Parse the command line, predict the houses and write houses.csv."""
-    if len(argv) == 2 and argv[1] in ("-h", "--help"):
-        print(USAGE)
-        return (0)
-    if len(argv) not in (2, 3, 4):
-        print(USAGE, file=sys.stderr)
-        return (2)
-
-    dataset_path: str = argv[1]
-    weights_path: str = argv[2] if len(argv) >= 3 else DEFAULT_WEIGHTS
-    output_path: str = argv[3] if len(argv) == 4 else DEFAULT_OUTPUT
 
     try:
         # Load the model
@@ -61,4 +54,15 @@ def predict(argv: list[str]) -> int:
 
 
 if (__name__ == "__main__"):
-    sys.exit(predict(sys.argv))
+    if len(sys.argv) == 2 and sys.argv[1] in ("-h", "--help"):
+        print(USAGE)
+        sys.exit(0)
+    if len(sys.argv) not in (2, 3, 4):
+        print(USAGE, file=sys.stderr)
+        sys.exit(2)
+
+    predict(
+        sys.argv[1],
+        sys.argv[2] if len(sys.argv) == 3 else DEFAULT_WEIGHTS,
+        sys.argv[3] if len(sys.argv) == 4 else DEFAULT_OUTPUT
+    )
