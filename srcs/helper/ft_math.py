@@ -26,9 +26,16 @@ def mean(lst: list[float]) -> float:
     return (total / size)
 
 
+# Helper for min/max function -> avoid to start with NaN
+def first_num(it: tp.Iterator) -> T:
+    for ele in it:
+        if (isfinite(ele)):
+            return (ele)
+
+
 def max(lst: tp.Iterable[T]) -> T:
     it: tp.Iterator = iter(lst)
-    max: T = next(it)
+    max: T = first_num(next(it))
 
     for ele in it:
         if (isfinite(ele)):
@@ -37,7 +44,7 @@ def max(lst: tp.Iterable[T]) -> T:
 
 def min(lst: tp.Iterable[T]) -> T:
     it: tp.Iterator = iter(lst)
-    min: T = next(it)
+    min: T = first_num(next(it))
 
     for ele in it:
         if (isfinite(ele)):
