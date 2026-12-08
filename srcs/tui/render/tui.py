@@ -14,12 +14,13 @@ class Tui:
 
         # TUI content, format (type, line)
         self.content: list[tuple[str, str]] = []
+        self.__default: tuple[str, str]= (
+            f"{self.padding}┌" + str("─" * self.max_w) + "\033[0m┐",
+            f"{self.padding}└" + str("─" * self.max_w) + "\033[0m┘"
+        )
 
-        # Add default header
-        self.add_static_line("─" * self.max_w, border=("┌", "┐"))
-
-    def add_static_line(
-        self, text: str,
+    def add_line(
+        self, text: str = " ",
         type: str = "info",
         justify: str = "left",
         style: str = "",
@@ -34,7 +35,7 @@ class Tui:
         """
 
         # Parse line type and alignment
-        if (type not in ("info", "menu")):
+        if (type not in ("info", "menu", "top", "bot")):
             raise ValueError(f"Invalid type line '{type}'")
         elif (justify not in ("left", "center", "right")):
             raise ValueError(f"Invalid text justify '{justify}'")
@@ -55,9 +56,21 @@ class Tui:
             f"{self.padding}{border[0]}{style}{padded}\033[0m{border[1]}"
         ))
 
-    def show(self) -> None:
-        # Add default footer
-        self.add_static_line("─" * self.max_w, border=("└", "┘"))
+    def clear_screen(self) -> None:
+        print("\033[1;1H", end="")
+        for _ in range(shutil.get_terminal_size().lines):
+            print("\033[0K\033[1B", end="")
+        print("\033[1;1H", end="", flush=True)
 
+    def show(self) -> None:
+        self.clear_screen()
+
+        # Print Header
+        print(self.__default[0])
+
+        # Print Content
         for _, line in self.content:
             print(line[:max(self.max_w, self.term_w)])
+
+        # Print Footer
+        print(self.__default[1])
