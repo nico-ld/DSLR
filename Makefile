@@ -43,7 +43,7 @@ predict:
 	@$(PYTHON) -m srcs.logistic_regression.logreg_predict $(ARGS)
 
 tui:
-	@$(PYTHON) -m srcs.tui.tui
+	@$(PYTHON) -m srcs.tui.main
 
 clean:
 	@printf "Cleaning workspace..\033[2m\n\t\033[s"
