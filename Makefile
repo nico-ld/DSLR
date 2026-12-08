@@ -4,12 +4,13 @@ PIP		:= $(PYTHON) -m pip
 
 help:
 	@printf "Usage:\n"
-	@printf "make help         - Display Makfile commands\n"
+	@printf "make help         - Display Makefile commands\n"
 	@printf "make install      - Create '.venv' dir and install dependencies\n"
-	@printf "make run          - Start the TUI\n"
+	@printf "make tui          - Start the TUI\n"
 	@printf "make describe     - Execute describe.py file\n"
 	@printf "make histogram    - Execute histogram.py file\n"
 	@printf "make scatter_plot - Execute scatter_plot.py file\n"
+	@printf "make pair_plot    - Execute scatter_plot.py file\n"
 	@printf "make train        - Execute logreg_train.py file\n"
 	@printf "make predict      - Execute logreg_predict.py file\n"
 	@printf "make clean        - Clear cache\n"
@@ -20,9 +21,6 @@ install:
 	@python3 -m venv $(VENV)
 	@$(PIP) install -r requirements.txt
 	@mkdir -p models
-
-run:
-	@$(PYTHON) -m srcs.main
 
 describe:
 	@$(PYTHON) -m srcs.describe.describe $(ARGS)
@@ -58,7 +56,7 @@ fclean: clean
 uninstall: fclean
 	@rm -rf .venv
 
-.PHONY: help install run \
+.PHONY: help install tui \
 		describe histogram \
 		scatter_plot pair_plot \
 		train predict clean \
