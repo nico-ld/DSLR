@@ -133,7 +133,7 @@ def scatter_plot(path: str = "data/dataset_train.csv"):
         )
 
         plot(datas[1], similar, datas[0])
-    except (OSError, CsvError) as err:
+    except (OSError, CsvError, ValueError) as err:
         print(f"\033[91mError\033[0m: {err}")
         return
 

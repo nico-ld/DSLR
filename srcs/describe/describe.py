@@ -40,7 +40,7 @@ def describe(path: str) -> None:
         )
 
         render.print_describe(describe_columns(datas[1]))
-    except (OSError, CsvError) as err:
+    except (OSError, CsvError, ValueError) as err:
         print(f"\033[91mError\033[0m: {err}")
         return
 

@@ -168,7 +168,7 @@ def histogram(path: str = "data/dataset_train.csv") -> None:
     """Entry point: load the csv and show the plot"""
     try:
         datas: tuple[list[str], list[dict[str, str]]] = csv.load_csv(path)
-    except (OSError, CsvError) as err:
+    except (OSError, CsvError, ValueError) as err:
         print(f"\033[91mError\033[0m: {err}")
         return
 
