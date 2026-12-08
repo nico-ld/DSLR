@@ -40,3 +40,5 @@ class Model:
             case 4: train(self.dataset_train, self.weights)
             case 5:
                 predict(self.dataset_test, self.weights, self.output)
+
+
