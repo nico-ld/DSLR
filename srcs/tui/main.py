@@ -1,7 +1,20 @@
 """main.py - Main file of Outstanding part (the Tui)"""
 
 from srcs.tui.model.model import Model
+from srcs.tui.render.keys import read_key
 from srcs.tui.render.tui import Tui
+
+
+def loop(tui: Tui, model: Model) -> None:
+    while (True):
+        tui.render()
+        match read_key():
+            case "UP":
+                tui.move(-1)
+            case "DOWN":
+                tui.move(1)
+            case "EOF" | "ESCAPE":
+                return
 
 
 def main() -> None:
@@ -16,8 +29,14 @@ def main() -> None:
     tui.add_separator()
     tui.add_line("This is a menu option", type="menu", justify="center")
     tui.add_line("This is a second menu option", type="menu", justify="center")
+    tui.add_line("This is to check accuracy", type="menu", justify="center")
+    try:
 
-    tui.render()
+        loop(tui, model)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        print("\033[?25h")
 
 
 if (__name__ == "__main__"):
