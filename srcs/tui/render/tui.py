@@ -1,7 +1,6 @@
 """tui.py - Core of TUI -> Class definition"""
 
 import shutil
-import sys
 from dataclasses import dataclass
 
 WIDTH: int = 50
@@ -67,11 +66,17 @@ class Tui:
         if (n):
             self.__selected = (self.__selected + step) % n
 
-    def current_option(self) -> int | None:
+    def current_option(self, in_lines: bool = False) -> int | None:
         """Index (in self.__lines) of the highlighted line."""
+        ret: int | None = None
         if (self.__menu_indexes):
-            return (self.__menu_indexes[self.__selected])
-        return (None)
+            ret = self.__menu_indexes[self.__selected]
+
+        # To get index of the action in main loop
+        if (ret is not None and not in_lines):
+            ret = (ret - 1) % len(self.__menu_indexes)
+
+        return (ret)
 
 
     # ---- Rendering ----
@@ -95,12 +100,14 @@ class Tui:
         term_w: int = shutil.get_terminal_size().columns
         w: int = min(term_w, WIDTH)
         pad: str = " " * ((term_w - w) // 2)
-        active: int | None = self.current_option()
+        active: int | None = self.current_option(in_lines=True)
 
         out = [f"{pad}┌{'─' * w}┐"]
-        out += [self.__format(l, w, pad, i == active)
-            for i, l in enumerate(self.__lines)]
+        out += [
+            self.__format(l, w, pad, i == active)
+            for i, l in enumerate(self.__lines)
+        ]
         out.append(f"{pad}└{'─' * w}┘")
-        out.append(f"{pad}\033[2m ↑/↓ move - Enter select \033[0m")
+        out.append(f"{pad}\033[2m ↑/↓ move - Enter to select \033[0m")
 
         print("\033[H" + "\033[K\n".join(out) + "\033[J", end="", flush=True)
