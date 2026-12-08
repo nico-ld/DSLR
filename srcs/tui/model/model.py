@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 
+from srcs.describe.describe import describe
 from srcs.logistic_regression.logreg_helper import DEFAULT_WEIGHTS
 from srcs.logistic_regression.logreg_predict import predict
 from srcs.logistic_regression.logreg_predict_helper import DEFAULT_OUTPUT
@@ -9,6 +10,7 @@ from srcs.visualization.pair_plot import pair_plot
 from srcs.visualization.scatter_plot import scatter_plot
 
 FUNCTIONS: list[str] = [
+    "Describe",
     "Histogram",
     "Pair plot",
     "Scatter plot",
@@ -31,9 +33,10 @@ class Model:
 
     def call(self, function: int) -> None:
         match function:
-            case 0: histogram(self.dataset_train)
-            case 1: pair_plot(self.dataset_train)
-            case 2: scatter_plot(self.dataset_train)
-            case 3: train(self.dataset_train, self.weights)
-            case 4:
+            case 0: describe(self.dataset_train)
+            case 1: histogram(self.dataset_train)
+            case 2: pair_plot(self.dataset_train)
+            case 3: scatter_plot(self.dataset_train)
+            case 4: train(self.dataset_train, self.weights)
+            case 5:
                 predict(self.dataset_test, self.weights, self.output)

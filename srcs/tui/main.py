@@ -1,4 +1,4 @@
-"""main.py - Main file of Outstanding part (the Tui)"""
+"""main.py - Main file of Outstanding part (the TUI)"""
 
 from srcs.tui.model.model import FUNCTIONS, Model
 from srcs.tui.render.keys import read_key, wait_key
@@ -9,6 +9,7 @@ def fill_tui(model: Model) -> Tui:
     tui: Tui = Tui()
 
     tui.add_line("Model Settings", style="\033[1m")
+    tui.add_line()
     tui.add_line(f"Training Dataset : {model.dataset_test}")
     tui.add_line(f"Training Epochs  : {model.epochs}")
     tui.add_line(f"Learning rate    : {model.learning_rate}")
@@ -16,14 +17,15 @@ def fill_tui(model: Model) -> Tui:
     tui.add_separator()
 
     # Write Data functions
+    tui.add_line("Model features", style="\033[1m")
     tui.add_line("-- Data Visualization --", justify="center", style="\033[1m\033[2m")
-    for i in range(3):
+    for i in range(4):
         tui.add_line(FUNCTIONS[i], type="menu", justify="center")
     tui.add_line()
 
     # Write AI functions
     tui.add_line("-- AI --", justify="center", style="\033[1m\033[2m")
-    for i in range(3, 5):
+    for i in range(4, 6):
         tui.add_line(FUNCTIONS[i], type="menu", justify="center")
     tui.add_line()
     tui.add_line("Exit", type="menu", justify="center")
