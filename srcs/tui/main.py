@@ -1,39 +1,10 @@
 """main.py - Main file of Outstanding part (the TUI)"""
 
+import srcs.tui.render.fill_tui as fill
 from srcs.tui.model.model import FUNCTIONS, Model
 from srcs.tui.model.settings import settings
 from srcs.tui.render.keys import read_key, wait_key
 from srcs.tui.render.tui import Tui
-
-
-def fill_tui(model: Model) -> Tui:
-    tui: Tui = Tui()
-
-    tui.add_line("Model Settings", style="\033[1m")
-    tui.add_line()
-    tui.add_line(f" Training Dataset : {model.dataset_test}")
-    tui.add_line(f" Training Epochs  : {model.epochs}")
-    tui.add_line(f" Learning rate    : {model.learning_rate}")
-    tui.add_line(f" Algorithm used   : {model.gradient}")
-    tui.add_separator()
-
-    # Write Data functions
-    tui.add_line("Model features", style="\033[1m")
-    tui.add_line(
-        "-- Data Visualization --", justify="center", style="\033[1m\033[2m"
-    )
-    for i in range(4):
-        tui.add_line(FUNCTIONS[i], type="menu", justify="center")
-    tui.add_line()
-
-    # Write AI functions
-    tui.add_line("-- AI --", justify="center", style="\033[1m\033[2m")
-    for i in range(4, 6):
-        tui.add_line(FUNCTIONS[i], type="menu", justify="center")
-    tui.add_line()
-    tui.add_line("Settings", type="menu", justify="center")
-    tui.add_line("Exit", type="menu", justify="center")
-    return (tui)
 
 
 def loop(tui: Tui, model: Model) -> None:
@@ -65,7 +36,7 @@ def main() -> None:
     model: Model = Model()
 
     try:
-        loop(fill_tui(model), model)
+        loop(fill.tui_home(model), model)
     except KeyboardInterrupt:
         pass
     finally:
