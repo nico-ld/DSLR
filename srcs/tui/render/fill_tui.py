@@ -50,6 +50,7 @@ def tui_home(model: Model) -> Tui:
     tui.add_line(f" Training Epochs  : {model.epochs}")
     tui.add_line(f" Learning rate    : {model.learning_rate}")
     tui.add_line(f" Algorithm used   : {model.gradient}")
+    tui.add_line(f" Batch size       : {model.batch_size}")
     tui.add_separator()
 
     # Write Data functions

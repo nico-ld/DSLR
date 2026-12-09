@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from typing import Any, Callable
 
 import srcs.tui.render.fill_tui as fill
-from srcs.tui.model.model import Model
+from srcs.tui.model.model import GRADIENTS, Model
 from srcs.tui.model.parser import *
 from srcs.tui.render.keys import read_key
 from srcs.tui.render.tui import Tui
@@ -20,9 +20,8 @@ TRAIN: list[Field] = [
     Field("Training Dataset", "dataset_train", parse_csv),
     Field("Training Epoch", "epochs", parse_int),
     Field("Learning rate", "learning_rate", parse_float),
-    # adapt the options to what your train() really supports
-    Field("Algorithm used", "gradient",
-        parse_choice("Gradient descent", "Stochastic", "Mini-batch"))
+    Field("Algorithm used", "gradient", parse_choice(*GRADIENTS.values())),
+    Field("Batch size", "batch_size", parse_int),
 ]
 PREDICT: list[Field] = [
     Field("Testing Dataset", "dataset_test", parse_csv),

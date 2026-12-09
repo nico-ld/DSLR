@@ -1,6 +1,7 @@
 """Model and data utilities for the one-vs-all logistic regression."""
 
 import math
+import random
 from operator import mul
 
 import srcs.helper.csv_reader as csv
@@ -10,8 +11,15 @@ from srcs.logistic_regression.logreg_helper import linear_score
 
 LABEL_COLUMN: str = "Hogwarts House"
 
+# Gradient descent variants: "batch" is the mandatory part,
+# "stochastic" and "mini-batch" are the bonus optimizers.
+ALGORITHMS: tuple[str, ...] = ("batch", "stochastic", "mini-batch")
+DEFAULT_ALGORITHM: str = "batch"
+
 DEFAULT_LEARNING_RATE: float = 0.1
 DEFAULT_EPOCHS: int = 1000
+DEFAULT_BATCH_SIZE: int = 32
+DEFAULT_SEED: int = 42
 
 # Global to keep log(0) out of the loss computation.
 # epsilon is used to clip probability in the interval [1e-12, 1 - 1e-12]
@@ -103,43 +111,80 @@ def print_losses(
         print(f"  {house:<12} loss={logistic_loss(theta, matrix, targets):.4f}")
 
 
-#apply the gradient descent on batches to adjust a binary model
-#that's what we call a batch gradient descent
+def gradient_step(
+    theta: list[float],
+    matrix: list[list[float]],
+    targets: list[float],
+    learning_rate: float,
+) -> None:
+    """Apply one gradient descent update on the given samples (in place).
+
+    The update is the partial derivative given in the subject:
+        theta_j -= learning_rate * (1 / m) * sum((h(x_i) - y_i) * x_ij)
+    where m is the number of samples given (whole set, a batch or one).
+    """
+    errors = [
+        ft.sigmoid(linear_score(theta, features)) - target
+        for features, target in zip(matrix, targets)
+    ]
+    # Transposing makes the gradient computation faster.
+    gradient = [sum(errors)]
+    gradient.extend(sum(map(mul, errors, column)) for column in zip(*matrix))
+
+    samples = len(matrix)
+    for index, value in enumerate(gradient):
+        theta[index] -= learning_rate * value / samples
+
+
 #this is the learning function, giving the theta, answer the question "does this weird kid belong to this house ?"
+#  - batch      : one update per epoch, computed on the whole dataset
+#  - stochastic : one update per student, students shuffled at each epoch
+#  - mini-batch : one update per group of batch_size students, shuffled too
+#stochastic is just mini-batch with batch_size = 1
 def train_binary_classifier(
     matrix: list[list[float]],
     targets: list[float],
     learning_rate: float = DEFAULT_LEARNING_RATE,
     epochs: int = DEFAULT_EPOCHS,
+    algorithm: str = DEFAULT_ALGORITHM,
+    batch_size: int = DEFAULT_BATCH_SIZE,
+    seed: int = DEFAULT_SEED,
 ) -> list[float]:
-    """Fit one logistic model with batch gradient descent.
-
-    The update is the partial derivative given in the subject:
-        theta_j -= learning_rate * (1 / m) * sum((h(x_i) - y_i) * x_ij)
-    """
+    """Fit one logistic model with the chosen gradient descent algorithm."""
     if (not matrix):
         raise ValueError("cannot train on an empty dataset")
+    if (algorithm not in ALGORITHMS):
+        raise ValueError(f"unknown algorithm '{algorithm}'")
+    if (batch_size <= 0):
+        raise ValueError("batch size must be positive")
 
     samples = len(matrix)
-    dimensions = len(matrix[0])
-    theta = [0.0] * (dimensions + 1)
+    theta = [0.0] * (len(matrix[0]) + 1)
 
-    # Transposing once makes the gradient computation faster.
-    columns = list(zip(*matrix))
+    if (algorithm == "batch"):
+        batch_size = samples
+    elif (algorithm == "stochastic"):
+        batch_size = 1
+
+    # Fixed seed: same dataset + same settings = same weights.
+    rng = random.Random(seed)
+    order = list(range(samples))
 
     print(f"\033[s(0/{epochs})", end="")
     for epoch in range(epochs):
-        errors = [
-            ft.sigmoid(linear_score(theta, features)) - target
-            for features, target in zip(matrix, targets)
-        ]
-        gradient = [sum(errors)]
-        gradient.extend(sum(map(mul, errors, column)) for column in columns)
+        if (algorithm != "batch"):
+            rng.shuffle(order)
 
-        for index, value in enumerate(gradient):
-            theta[index] -= learning_rate * value / samples
+        for start in range(0, samples, batch_size):
+            indexes = order[start:start + batch_size]
+            gradient_step(
+                theta,
+                [matrix[i] for i in indexes],
+                [targets[i] for i in indexes],
+                learning_rate,
+            )
 
-        print(f"\033[u\033[0K({epoch}/{epochs})", end="", flush=True)
+        print(f"\033[u\033[0K({epoch + 1}/{epochs})", end="", flush=True)
     return (theta)
 
 

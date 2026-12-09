@@ -33,7 +33,6 @@ def predict(
     """Parse the command line, predict the houses and write houses.csv."""
 
     try:
-        # Load the model
         model = load_weights(weights_path)
 
         # Load and parse the input dataset
@@ -48,7 +47,6 @@ def predict(
         print(f"\033[91mError\033[0m: {error}", file=sys.stderr)
         return (1)
 
-    # Print Output path
     print(f"Predictions written to {output_path} ({len(predictions)} rows)")
     return (0)
 
@@ -63,6 +61,6 @@ if (__name__ == "__main__"):
 
     predict(
         sys.argv[1],
-        sys.argv[2] if len(sys.argv) == 3 else DEFAULT_WEIGHTS,
+        sys.argv[2] if len(sys.argv) >= 3 else DEFAULT_WEIGHTS,
         sys.argv[3] if len(sys.argv) == 4 else DEFAULT_OUTPUT
     )

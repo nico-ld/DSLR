@@ -11,6 +11,7 @@ from typing import Any
 import srcs.helper.json_utils as ft
 from srcs.helper.hogwarts_constants import HOUSES, OPTIMIZED_FEATURES
 from srcs.logistic_regression.logreg_train_helper import (
+    DEFAULT_ALGORITHM,
     DEFAULT_EPOCHS,
     DEFAULT_LEARNING_RATE,
 )
@@ -26,8 +27,19 @@ def save_weights(
     houses: tuple[str, ...] = HOUSES,
     learning_rate: float = DEFAULT_LEARNING_RATE,
     epochs: int = DEFAULT_EPOCHS,
+    algorithm: str = DEFAULT_ALGORITHM,
+    batch_size: int | None = None,
 ) -> None:
     """Write the trained weights and preprocessing data as JSON."""
+    training: dict[str, Any] = {
+        "algorithm": f"{algorithm} gradient descent",
+        "learning_rate": learning_rate,
+        "epochs": epochs,
+        "samples": samples,
+    }
+    if (batch_size is not None):
+        training["batch_size"] = batch_size
+
     payload = {
         "features": list(features),
         "houses": list(houses),
@@ -39,12 +51,7 @@ def save_weights(
             house: theta
             for house, theta in zip(houses, models)
         },
-        "training": {
-            "algorithm": "batch gradient descent",
-            "learning_rate": learning_rate,
-            "epochs": epochs,
-            "samples": samples,
-        },
+        "training": training,
     }
 
     try:
