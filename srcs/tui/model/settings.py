@@ -5,7 +5,7 @@ from typing import Any, Callable
 import srcs.tui.render.fill_tui as fill
 from srcs.tui.model.model import GRADIENTS, Model
 from srcs.tui.model.parser import *
-from srcs.tui.render.keys import read_key
+from srcs.tui.render.keys import ft_input, read_key
 from srcs.tui.render.tui import Tui
 
 
@@ -38,7 +38,7 @@ def edit(tui: Tui, idx: int, model: Model, field: Field) -> None:
     print("\033[?25h", end="", flush=True)
 
     try:
-        raw: str = input().strip()
+        raw: str = ft_input().strip()
     except EOFError:
         raw = ""
 

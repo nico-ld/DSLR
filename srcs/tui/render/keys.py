@@ -10,7 +10,7 @@ def read_key() -> str:
 
     try:
         tty.setcbreak(fd, termios.TCSANOW)
-        data = os.read(fd, 3)
+        data: bytes = os.read(fd, 3)
     finally:
         termios.tcsetattr(fd, termios.TCSADRAIN, saved)
 
@@ -20,9 +20,37 @@ def read_key() -> str:
         case b"\n" | b"\r":         return ("ENTER")
         case b"" | b"\x04" | b"q":  return ("QUIT")
         case b"\x1b" | b"\x1b[":    return ("QUIT")
-        case b"r" | b"R":           return ("RELOAD")
-    return ("OTHER")
+        case _: return ("RELOAD")
 
+
+def ft_input() -> str:
+    fd = sys.stdin.fileno()
+    saved = termios.tcgetattr(fd)
+    user_input: str = ""
+
+    try:
+        tty.setcbreak(fd, termios.TCSANOW)
+
+        while (True):
+            data: bytes = os.read(fd, 1)
+
+            if (data in (b"", b"\x04", b"\x03", b"\x1b")):
+                return ("")
+            if (data in (b"\n", b"\r")):
+                return (user_input)
+            if (data in (b"\x7f", b"\x08")):
+                if (user_input):
+                    user_input = user_input[:-1]
+                    print("\b \b", end="", flush=True)
+                continue
+
+            if (data and 32 <= data[0] <= 126):
+                char: str = chr(data[0])
+                user_input += char
+                print(char, end="", flush=True)
+
+    finally:
+        termios.tcsetattr(fd, termios.TCSADRAIN, saved)
 
 def wait_key() -> None:
     print(
