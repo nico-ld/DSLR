@@ -19,12 +19,12 @@ def parse_float(s: str) -> float:
 
 def parse_csv(s: str) -> str:
     if (not s.endswith(".csv") or not os.path.isfile(s)):
-        raise ValueError(s)
+        raise ValueError(f"No such file or directory: '{s}'")
     return (s)
 
 def parse_path(s: str) -> str:
     if (not os.path.isdir(os.path.dirname(s) or ".")):
-        raise ValueError(s)
+        raise ValueError(f"No such file or directory: '{s}'")
     return (s)
 
 
@@ -33,5 +33,5 @@ def parse_choice(*options: str) -> Callable[[str], str]:
         for o in options:
             if o.lower() == s.lower():
                 return (o)
-        raise ValueError(s)
+        raise ValueError(f"Invalid Algorithm name: '{s}'")
     return (parse)

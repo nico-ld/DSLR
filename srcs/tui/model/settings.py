@@ -31,11 +31,13 @@ PREDICT: list[Field] = [
 ]
 
 
-def edit(tui: Tui, idx: int, model: Model, field: Field) -> None:
+def edit(tui: Tui, idx: int, model: Model, field: Field) -> str | None:
     prefix: str = fill.field_text(field)
     tui.set_text(idx, prefix)
-    tui.render(highlight=False)
+    tui.render(highlight=False, commands="Enter to confirm - Escape to cancel")
     tui.goto(idx, len(prefix))
+
+    error: str | None = None
     print("\033[?25h", end="", flush=True)
 
     try:
@@ -46,19 +48,21 @@ def edit(tui: Tui, idx: int, model: Model, field: Field) -> None:
     if (raw):
         try:
             setattr(model, field.attr, field.parse(raw))
-        except ValueError:
-            pass
+        except ValueError as err:
+            error = str(err)
 
     # redraw the line with the (possibly unchanged) current value
     tui.set_text(idx, fill.field_text(field, getattr(model, field.attr)))
+    return (error)
 
 
 def settings(model: Model) -> tuple[Model, int]:
     fields: dict[int, Field] = {}
     tui: Tui = fill.tui_settings(model, fields)
+    error: str | None = None
 
     while (True):
-        tui.render()
+        tui.render(error=error)
         match read_key():
             case "UP":      tui.move(-1)
             case "DOWN":    tui.move(1)
@@ -68,4 +72,4 @@ def settings(model: Model) -> tuple[Model, int]:
                 field = fields.get(idx)
                 if (field is None):
                     return (model, 0)
-                edit(tui, idx, model, field)
+                error = edit(tui, idx, model, field)

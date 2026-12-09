@@ -24,9 +24,6 @@ class Tui:
         self.__menu_indexes: list[int] = []
         self.__selected: int = 0
 
-        # Clear Screen
-        print("\033[2J", end="")
-
 
     # ---- Building ----
     def clear(self):
@@ -108,20 +105,41 @@ class Tui:
         ret: str = f"{pad}{line.border[0]}{style}{text}{RESET}{line.border[1]}"
         return (ret, len(style))
 
-    def render(self, highlight: bool = True) -> None:
+
+    def render(
+        self, highlight: bool = True,
+        commands: str | None = None,
+        error: str | None = None
+    ) -> None:
+        """Display the TUI"""
         term_w: int = shutil.get_terminal_size().columns
         w: int = min(term_w, WIDTH)
         pad: str = str(" " * ((term_w - w) // 2)) + RESET
+
+        # To highlight the current menu option
         active: int | None = (
             self.current_option(in_lines=True) if highlight else None
         )
 
+        # Hide cursor
         print("\033[?25l", end="")
+
+        # Get TUI content
         out = [f"{pad}┌{'─' * w}┐"[:max(w, term_w)]]
         for idx, line in enumerate(self.__lines):
             formated, excess = self.__format(line, w, pad, idx == active)
             out.append(formated[:max(w, term_w) + excess])
         out.append(f"{pad}└{'─' * w}┘"[:max(w, term_w)])
-        out.append(f"{pad}\033[2m ↑/↓ move - Enter to select \033[0m")
+
+        # Change commands instruction
+        out.append(f"{pad}\033[2m "
+            + ("↑/↓ move - Enter to select" if commands is None else commands)
+            + RESET)
+
+        # Display error message
+        if (error is not None):
+            out.append(
+                f"{pad}\033[1m\033[91m ERROR: {RESET}\033[91m{error}{RESET}"
+            )
 
         print("\033[H" + "\033[K\n".join(out) + "\033[J", end="", flush=True)
