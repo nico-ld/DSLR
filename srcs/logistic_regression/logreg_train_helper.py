@@ -108,7 +108,7 @@ def print_losses(
             1.0 if label == house_index else 0.0
             for label in labels
         ]
-        print(f"  {house:<12} loss={logistic_loss(theta, matrix, targets):.4f}")
+        print(f"\033[0K\r  {house:<12} loss={logistic_loss(theta, matrix, targets):.4f}")
 
 
 def gradient_step(

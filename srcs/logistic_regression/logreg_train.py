@@ -53,8 +53,12 @@ def train_one_vs_all(
                 matrix, targets, learning_rate, epochs, algorithm, batch_size
             )
         )
+        print()
 
-    print("\r\033[0K", end="")
+    # Clear Training log
+    while (house_index >= 0):
+        print("\r\033[0K\033[A", end="")
+        house_index -= 1
     return (models)
 
 
