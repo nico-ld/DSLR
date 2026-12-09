@@ -56,6 +56,42 @@ def edit(tui: Tui, idx: int, model: Model, field: Field) -> str | None:
     return (error)
 
 
+def edit_gradient(tui: Tui, idx: int, model: Model, field: Field) -> None:
+    error: str | None = None
+    lst: list[str] = list(GRADIENTS.keys())
+    curr: int = [
+        index for index, algo in enumerate(list(GRADIENTS.values()))
+        if algo == model.gradient
+    ][0]
+
+    while (True):
+        prefix: str = fill.field_text(field, f"< {GRADIENTS[lst[curr]]} >")
+        tui.set_text(idx, prefix)
+        tui.render(
+            highlight=False,
+            commands="<-/-> move - Enter to select (Escape to cancel)",
+            error=error
+        )
+
+        match read_key():
+            case "ESCAPE":
+                return
+            case "LEFT":
+                curr = (curr - 1) % len(lst)
+                continue
+            case "RIGHT":
+                curr = (curr + 1) % len(lst)
+                continue
+            case "ENTER":
+                try:
+                    setattr(model, field.attr, 
+                        field.parse(GRADIENTS[lst[curr]]))
+                    break
+                except ValueError as err: error = str(err)
+
+    tui.set_text(idx, fill.field_text(field, getattr(model, field.attr)))
+
+
 def settings(model: Model) -> tuple[Model, int]:
     fields: dict[int, Field] = {}
     tui: Tui = fill.tui_settings(model, fields)
@@ -66,10 +102,13 @@ def settings(model: Model) -> tuple[Model, int]:
         match read_key():
             case "UP":      tui.move(-1)
             case "DOWN":    tui.move(1)
-            case "QUIT":    return (model, 1)
+            case "QUIT" | "ESCAPE":    return (model, 1)
             case "ENTER":
                 idx = tui.current_option(in_lines=True)
                 field = fields.get(idx)
                 if (field is None):
                     return (model, 0)
-                error = edit(tui, idx, model, field)
+                elif (field.attr == "gradient"):
+                    edit_gradient(tui, idx, model, field)
+                else:
+                    error = edit(tui, idx, model, field)

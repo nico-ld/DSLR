@@ -21,7 +21,7 @@ def read_key() -> str:
         case b"\033[D" | b"\033OD": return ("LEFT")
         case b"\n" | b"\r":         return ("ENTER")
         case b"" | b"\x04" | b"q":  return ("QUIT")
-        case b"\033" | b"\033[":    return ("QUIT")
+        case b"\033" | b"\033[":    return ("ESCAPE")
         case _: return ("RELOAD")
 
 
