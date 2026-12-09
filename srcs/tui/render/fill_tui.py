@@ -1,20 +1,25 @@
 from srcs.tui.model.model import FUNCTIONS, Model
+from srcs.tui.model.settings import PREDICT, TRAIN, Field
 from srcs.tui.render.tui import Tui
 
 
-def tui_settings(model: Model) -> Tui:
+def field_text(f: Field, value: object = "") -> str:
+    return (f" {f.label:<16} : {value}")
+
+
+def tui_settings(model: Model, fields: dict[int, Field]) -> Tui:
     tui: Tui = Tui()
+
+    def add_fields(group: list[Field]) -> None:
+        for f in group:
+            idx = tui.add_line(field_text(f, getattr(model, f.attr)), type="menu")
+            fields[idx] = f
 
     tui.add_line("Model Settings", style="\033[1m")
     tui.add_line()
-    tui.add_line(f" Training Dataset : {model.dataset_test}", type="menu")
-    tui.add_line(f" Training Epochs  : {model.epochs}", type="menu")
-    tui.add_line(f" Learning rate    : {model.learning_rate}", type="menu")
-    tui.add_line(f" Algorithm used   : {model.gradient}", type="menu")
+    add_fields(TRAIN)
     tui.add_line()
-    tui.add_line(f" Testing Dataset  : {model.dataset_test}", type="menu")
-    tui.add_line(f" Weights file     : {model.weights}", type="menu")
-    tui.add_line(f" Output file      : {model.output}", type="menu")
+    add_fields(PREDICT)
     tui.add_line()
     tui.add_line("Go back", type="menu", justify="center")
     tui.add_separator()
@@ -41,7 +46,7 @@ def tui_home(model: Model) -> Tui:
 
     tui.add_line("Model Settings", style="\033[1m")
     tui.add_line()
-    tui.add_line(f" Training Dataset : {model.dataset_test}")
+    tui.add_line(f" Training Dataset : {model.dataset_train}")
     tui.add_line(f" Training Epochs  : {model.epochs}")
     tui.add_line(f" Learning rate    : {model.learning_rate}")
     tui.add_line(f" Algorithm used   : {model.gradient}")

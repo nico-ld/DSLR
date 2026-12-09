@@ -26,6 +26,7 @@ def loop(tui: Tui, model: Model) -> None:
             model, error = settings(model)
             if (error == 1):
                 return
+            tui = fill.tui_home(model)
         else:
             print("\033[H\033[K\033[J", end="")
             model.call(func_idx)

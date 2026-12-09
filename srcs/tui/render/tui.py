@@ -56,6 +56,10 @@ class Tui:
             border=("├", "┤")
         )
 
+    def set_text(self, idx: int, text: str) -> None:
+        """Change the text of an existing line (idx comes from add_line)."""
+        self.__lines[idx].text = text
+
 
     # ---- Navigation ----
     def __get_menu_indexes(self) -> list[int]:
@@ -75,8 +79,13 @@ class Tui:
         # To get index of the action in main loop
         if (ret is not None and not in_lines):
             ret = self.__selected
-
         return (ret)
+
+    def goto(self, idx: int, offset: int) -> None:
+        """Put the cursor on line `idx`, `offset` chars into its text area."""
+        term_w: int = shutil.get_terminal_size().columns
+        margin: int = (term_w - min(term_w, WIDTH)) // 2
+        print(f"\033[{idx + 2};{margin + offset + 2}H", end="", flush=True)
 
 
     # ---- Rendering ----
@@ -99,11 +108,13 @@ class Tui:
         ret: str = f"{pad}{line.border[0]}{style}{text}{RESET}{line.border[1]}"
         return (ret, len(style))
 
-    def render(self) -> None:
+    def render(self, highlight: bool = True) -> None:
         term_w: int = shutil.get_terminal_size().columns
         w: int = min(term_w, WIDTH)
         pad: str = str(" " * ((term_w - w) // 2)) + RESET
-        active: int | None = self.current_option(in_lines=True)
+        active: int | None = (
+            self.current_option(in_lines=True) if highlight else None
+        )
 
         print("\033[?25l", end="")
         out = [f"{pad}┌{'─' * w}┐"[:max(w, term_w)]]

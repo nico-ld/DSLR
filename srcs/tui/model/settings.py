@@ -1,19 +1,71 @@
+import readline # noqa: F401 gives the input() working arrows/backspace
+from dataclasses import dataclass
+from typing import Any, Callable
+
 import srcs.tui.render.fill_tui as fill
 from srcs.tui.model.model import Model
+from srcs.tui.model.parser import *
 from srcs.tui.render.keys import read_key
 from srcs.tui.render.tui import Tui
 
 
-def settings(model: Model) -> tuple[Model, int]:
-    tui: Tui = fill.tui_settings(model)
-    while (True):
-        func_idx: int | None = None
-        while (func_idx is None):
-            tui.render()
-            match read_key():
-                case "UP":      tui.move(-1)
-                case "DOWN":    tui.move(1)
-                case "ENTER":   func_idx = tui.current_option()
-                case "QUIT":    return (model, 1)
+@dataclass
+class Field:
+    label: str
+    attr: str   # Attribute name on Model
+    parse: Callable[[str], Any]
 
-    return (model, 0)
+
+TRAIN: list[Field] = [
+    Field("Training Dataset", "dataset_train", parse_csv),
+    Field("Training Epoch", "epochs", parse_int),
+    Field("Learning rate", "learning_rate", parse_float),
+    # adapt the options to what your train() really supports
+    Field("Algorithm used", "gradient",
+        parse_choice("Gradient descent", "Stochastic", "Mini-batch"))
+]
+PREDICT: list[Field] = [
+    Field("Testing Dataset", "dataset_test", parse_csv),
+    Field("Weights file", "weights", parse_path),
+    Field("Output file", "output", parse_path)
+]
+
+
+def edit(tui: Tui, idx: int, model: Model, field: Field) -> None:
+    prefix: str = fill.field_text(field)
+    tui.set_text(idx, prefix)
+    tui.render(highlight=False)
+    tui.goto(idx, len(prefix))
+    print("\033[?25h", end="", flush=True)
+
+    try:
+        raw: str = input().strip()
+    except EOFError:
+        raw = ""
+
+    if (raw):
+        try:
+            setattr(model, field.attr, field.parse(raw))
+        except ValueError:
+            pass
+
+    # redraw the line with the (possibly unchanged) current value
+    tui.set_text(idx, fill.field_text(field, getattr(model, field.attr)))
+
+
+def settings(model: Model) -> tuple[Model, int]:
+    fields: dict[int, Field] = {}
+    tui: Tui = fill.tui_settings(model, fields)
+
+    while (True):
+        tui.render()
+        match read_key():
+            case "UP":      tui.move(-1)
+            case "DOWN":    tui.move(1)
+            case "QUIT":    return (model, 1)
+            case "ENTER":
+                idx = tui.current_option(in_lines=True)
+                field = fields.get(idx)
+                if (field is None):
+                    return (model, 0)
+                edit(tui, idx, model, field)
