@@ -15,42 +15,15 @@ def read_key() -> str:
         termios.tcsetattr(fd, termios.TCSADRAIN, saved)
 
     match data:
-        case b"\x1b[A" | b"\x1bOA": return ("UP")
-        case b"\x1b[B" | b"\x1bOB": return ("DOWN")
+        case b"\033[A" | b"\033OA": return ("UP")
+        case b"\033[B" | b"\033OB": return ("DOWN")
+        case b"\033[C" | b"\033OC": return ("RIGHT")
+        case b"\033[D" | b"\033OD": return ("LEFT")
         case b"\n" | b"\r":         return ("ENTER")
         case b"" | b"\x04" | b"q":  return ("QUIT")
-        case b"\x1b" | b"\x1b[":    return ("QUIT")
+        case b"\033" | b"\033[":    return ("QUIT")
         case _: return ("RELOAD")
 
-
-def ft_input() -> str:
-    fd = sys.stdin.fileno()
-    saved = termios.tcgetattr(fd)
-    user_input: str = ""
-
-    try:
-        tty.setcbreak(fd, termios.TCSANOW)
-
-        while (True):
-            data: bytes = os.read(fd, 1)
-
-            if (data in (b"", b"\x04", b"\x03", b"\x1b")):
-                return ("")
-            if (data in (b"\n", b"\r")):
-                return (user_input)
-            if (data in (b"\x7f", b"\x08")):
-                if (user_input):
-                    user_input = user_input[:-1]
-                    print("\b \b", end="", flush=True)
-                continue
-
-            if (data and 32 <= data[0] <= 126):
-                char: str = chr(data[0])
-                user_input += char
-                print(char, end="", flush=True)
-
-    finally:
-        termios.tcsetattr(fd, termios.TCSADRAIN, saved)
 
 def wait_key() -> None:
     print(

@@ -5,7 +5,8 @@ from typing import Any, Callable
 import srcs.tui.render.fill_tui as fill
 from srcs.tui.model.model import GRADIENTS, Model
 from srcs.tui.model.parser import *
-from srcs.tui.render.keys import ft_input, read_key
+from srcs.tui.render.ft_input import ft_input
+from srcs.tui.render.keys import read_key
 from srcs.tui.render.tui import Tui
 
 
