@@ -64,36 +64,35 @@ def load_features(
     path: path to csv
     add_index: boolean to add Index column (used for describe)
     """
-    datas: tuple[list[str], list[dict[str, str]]] = load_csv(path)
+    header, rows = load_csv(path)
 
-    # Boolean used for describe function, avoid two similar functions
     columns: tuple[str, ...] = ("Index", *FEATURES) if add_index else FEATURES
+    required: list[str] = list(columns)
+    if (not add_index):
+        required.append("Hogwarts House")
+    check_columns(header, required, path)
 
-    # Init lists
     houses: list[str] = []
-    features: dict[str, list[float]] = {
-        feature: [] for feature in columns
-    }
+    features: dict[str, list[float]] = {f: [] for f in columns}
 
-    # Add a row only if House is valid
-    for row in datas[1]:
+    for row in rows:
+        # Skip a student whose House is empty or unknown
         if (not add_index):
-            try:
-                check_columns(datas[0], list(row.keys()), path)
-                if (row["Hogwarts House"] not in HOUSES):
-                    raise ValueError
-                houses.append(row["Hogwarts House"])
-            except ValueError:
+            if (row["Hogwarts House"] not in HOUSES):
                 continue
+            houses.append(row["Hogwarts House"])
 
-        for column, value in  row.items():
-            if (column not in columns):
-                continue
-
-            # If value is invalid or missing, just add NaN
-            converted: float | None = to_float(value)
+        for column in columns:
+            converted: float | None = to_float(row[column])
             features[column].append(
                 float('NaN') if converted is None else converted
             )
+
+    # No student kept: a test dataset has no house, nothing to work on
+    if (not add_index and not houses):
+        raise ValueError(
+            f"{path}: no student with a know Hogwarts House "
+            "(is it a test dataset?)"
+        )
 
     return (houses, features)

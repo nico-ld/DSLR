@@ -58,6 +58,12 @@ def sort_in_house(
             if (converted is not None and converted == converted):
                 house_scores[feature].append(converted)
 
+    if (not any(scores[house][f] for house in HOUSES for f in FEATURES)):
+        raise ValueError(
+            f"{path}: no student with a know Hogwarts House "
+            "(is it a test dataset?)"
+        )
+
     return (scores)
 
 
@@ -168,16 +174,16 @@ def histogram(path: str) -> None:
     """Entry point: load the csv and show the plot"""
     try:
         datas: tuple[list[str], list[dict[str, str]]] = csv.load_csv(path)
+
+        scores: dict[str, dict[str, list[float]]] = sort_in_house(
+            datas[0], datas[1], path
+        )
+        ratios: dict[str, float] = get_homogeneity(scores)
+    
+        plot(scores, ratios)
     except (OSError, CsvError, ValueError) as err:
         print(f"\033[91mError\033[0m: {err}")
         return
-
-    scores: dict[str, dict[str, list[float]]] = sort_in_house(
-        datas[0], datas[1], path
-    )
-    ratios: dict[str, float] = get_homogeneity(scores)
-
-    plot(scores, ratios)
 
 if (__name__ == "__main__"):
     if (len(sys.argv) != 2):
