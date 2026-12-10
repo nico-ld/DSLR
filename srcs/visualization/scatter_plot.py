@@ -63,7 +63,7 @@ def most_similar_features(
     names: list[str] = list(datas.keys())
     best: tuple[str, str, float] = (names[0], names[1], 0.0)
     size: int = len(names)
-    total, current = size * size, 0
+    total, current = int(size * ((size - 1) / 2)), 0
 
     print("Reading data to found most similar features... \033[s0%", end="")
     for i in range(size):
