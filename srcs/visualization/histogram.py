@@ -164,7 +164,7 @@ def plot(
     plt.show()
 
 
-def histogram(path: str = "data/dataset_train.csv") -> None:
+def histogram(path: str) -> None:
     """Entry point: load the csv and show the plot"""
     try:
         datas: tuple[list[str], list[dict[str, str]]] = csv.load_csv(path)
@@ -180,7 +180,7 @@ def histogram(path: str = "data/dataset_train.csv") -> None:
     plot(scores, ratios)
 
 if (__name__ == "__main__"):
-    if (len(sys.argv) > 1):
-        histogram(sys.argv[1])
+    if (len(sys.argv) != 2):
+        print("\033[91mError\033[0m: Usage: make histogram ARGS=<dataset>")
     else:
-        histogram()
+        histogram(sys.argv[1])

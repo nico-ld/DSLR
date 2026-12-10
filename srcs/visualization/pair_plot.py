@@ -72,7 +72,7 @@ def plot(
     plt.show()
 
 
-def pair_plot(path: str = "data/dataset_train.csv"):
+def pair_plot(path: str):
     """Entry point: show the plot"""
     try:
         datas: tuple[list[str], dict[str, list[float]]] = (
@@ -87,6 +87,6 @@ def pair_plot(path: str = "data/dataset_train.csv"):
 
 if (__name__ == "__main__"):
     if (len(sys.argv) != 2):
-        pair_plot()
+        print("\033[91mError\033[0m: Usage: make pair_plot ARGS=<dataset>")
     else:
         pair_plot(sys.argv[1])

@@ -139,7 +139,7 @@ def scatter_plot(path: str = "data/dataset_train.csv"):
 
 
 if (__name__ == "__main__"):
-    if (len(sys.argv) == 2):
-        scatter_plot(sys.argv[1])
+    if (len(sys.argv) != 2):
+        print("\033[91mError\033[0m: Usage: make scatter_plot ARGS=<dataset>")
     else:
-        scatter_plot()
+        scatter_plot(sys.argv[1])
